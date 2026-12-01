@@ -1,0 +1,16 @@
+{
+  "name": "Tính bền & thể tích bình áp lực",
+  "short_name": "VESSELcalc",
+  "description": "Tính bền bình áp lực theo TCVN 8366:2010 / ASME VIII Div.1, thể tích theo mức lỏng, bảng hiệu chuẩn, khối lượng — chạy offline",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f2a5c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

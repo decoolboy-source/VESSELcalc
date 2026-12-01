@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tính bền & thể tích bình áp lực</title>
+<meta name="description" content="Tính bền vỏ trụ và đầu bình áp lực theo TCVN 8366:2010 hoặc ASME VIII Div.1, thể tích theo mức lỏng, bảng hiệu chuẩn, khối lượng và tôn cần mua — chạy offline">
+<meta name="theme-color" content="#0f2a5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f2f4f7;--card:#fff;--line:#e3e7ed;--txt:#1f2937;--mut:#6b7280;
+  --pri:#1d4ed8;--pri-l:#e8efff;--navy:#0f2a5c;
+  --ok:#15803d;--ok-l:#e6f5eb;--bad:#b91c1c;--bad-l:#fdecec;--warn:#92600a;--warn-l:#fdf5e1;
+  --inp:#fffbea;--inp-b:#d9cf9f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+button{font:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--navy);color:#fff}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:8px;background:#fff;display:block}
+.top h1{font-size:17px;margin:0;font-weight:650}
+.top .sub{font-size:12px;opacity:.75}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.18)}
+.btn.pri{background:#fff;color:var(--navy);border-color:#fff;font-weight:600}
+.wrap{display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;padding:16px;max-width:1680px;margin:0 auto}
+aside{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;padding-right:4px}
+details.grp{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.grp>summary{padding:10px 14px;font-weight:650;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--navy)}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::after{content:"▾";color:var(--mut);transition:transform .15s}
+details.grp:not([open])>summary::after{transform:rotate(-90deg)}
+.fields{padding:2px 14px 12px;border-top:1px solid var(--line)}
+.f{display:grid;grid-template-columns:1fr 158px;align-items:center;gap:8px;padding:5px 0}
+.f.txt{grid-template-columns:110px 1fr}
+.f>label{font-size:13px;color:#374151}
+.in{display:flex;align-items:center;border:1px solid var(--inp-b);border-radius:6px;background:var(--inp);overflow:hidden}
+.in:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-l)}
+.in input,.in select{flex:1;min-width:0;border:0;background:transparent;padding:6px 8px;font:inherit;color:inherit;outline:0}
+.in input[type=number]{text-align:right}
+.in .u{padding:0 8px;font-size:12px;color:var(--mut);white-space:nowrap}
+.seg{display:flex;border:1px solid #cfd6df;border-radius:6px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:transparent;padding:6px 4px;cursor:pointer;font-size:12.5px;color:#374151}
+.seg button+button{border-left:1px solid #cfd6df}
+.seg button.on{background:var(--pri);color:#fff}
+.chk{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.hint{grid-column:1/-1;font-size:11.5px;color:var(--mut);margin-top:-2px}
+main{min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.kpi .v{font-size:22px;font-weight:700;margin-top:2px}
+.kpi .s{font-size:12.5px;color:var(--mut)}
+.kpi.ok{border-color:#9fd5b0;background:var(--ok-l)}.kpi.ok .v{color:var(--ok)}
+.kpi.bad{border-color:#f0aaaa;background:var(--bad-l)}.kpi.bad .v{color:var(--bad)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:9px 14px;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:550}
+.tabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14.5px;color:var(--navy)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.grid2e{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#f8fafc}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv td:first-child{color:#4b5563}
+#stTable td:first-child{min-width:150px}
+#stTable th{white-space:nowrap}
+.kv td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:650}
+.badge.ok{background:var(--ok-l);color:var(--ok)}
+.badge.bad{background:var(--bad-l);color:var(--bad)}
+.msgs{list-style:none;margin:0;padding:0}
+.msgs li{padding:7px 10px;border-radius:6px;margin-bottom:6px;font-size:13px}
+.msgs .err{background:var(--bad-l);color:var(--bad)}
+.msgs .warn{background:var(--warn-l);color:var(--warn)}
+.msgs .info{background:var(--pri-l);color:#1e3a8a}
+.formula{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap}
+.svgbox{width:100%;background:#fbfcfe;border:1px solid var(--line);border-radius:8px}
+.svgbox svg{display:block;width:100%;height:auto}
+.lvl{display:grid;grid-template-columns:auto 1fr 140px;gap:10px;align-items:center;margin-bottom:10px}
+.lvl input[type=range]{width:100%}
+.big{font-size:20px;font-weight:700;color:var(--pri)}
+.scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.scroll th{position:sticky;top:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sbtn{border:1px solid #cfd6df;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+.sbtn:hover{background:#f3f6fa}
+.mut{color:var(--mut)}
+.small{font-size:12px}
+/* Báo cáo */
+.rep{background:#fff;max-width:900px;margin:0 auto;padding:28px 34px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.rep h2{text-align:center;margin:0 0 2px;font-size:18px;color:var(--navy)}
+.rep .rsub{text-align:center;color:var(--mut);margin-bottom:14px}
+.rep h4{margin:16px 0 6px;font-size:13.5px;color:var(--navy);border-bottom:1.5px solid var(--navy);padding-bottom:3px}
+.rep table td,.rep table th{padding:4px 6px}
+.rep .info{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
+.rep .sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:28px;gap:12px}
+.rep .sign div{min-height:90px;font-weight:600}
+.foot{max-width:1680px;margin:0 auto;padding:0 16px 20px;color:var(--mut);font-size:12px}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid2e{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  .top,aside,.kpis,.tabs,.tab,.foot{display:none!important}
+  .wrap{display:block;padding:0}
+  #tab-rp{display:block!important}
+  #tab-rp .noprint{display:none}
+  .rep{border:0;padding:0;max-width:none}
+  .rep h4{break-after:avoid}
+  .rep table{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="icon-192.png" alt="" width="36" height="36">
+    <div>
+      <h1>Tính bền & thể tích bình áp lực</h1>
+      <div class="sub">TCVN 8366:2010 · ASME VIII Div.1 · Phiên bản <span id="appVer"></span> · Dương Quốc Đệ</div>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="btn" id="btnSave" title="Lưu toàn bộ thông số ra file .json">Lưu thông số</button>
+    <label class="btn" title="Mở file .json đã lưu">Mở thông số<input type="file" id="fileOpen" accept=".json,application/json" hidden></label>
+    <button class="btn" id="btnReset" title="Đưa về giá trị mặc định">Mặc định</button>
+    <button class="btn" id="installBtn" hidden>Cài đặt app</button>
+    <button class="btn pri" id="btnPrint">In báo cáo / PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside id="side"></aside>
+
+  <main>
+    <section class="kpis" id="kpis"></section>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="ov" class="on">Tổng quan</button>
+      <button data-tab="st">Tính bền</button>
+      <button data-tab="vo">Thể tích & mức lỏng</button>
+      <button data-tab="wt">Khối lượng & vật tư</button>
+      <button data-tab="rp">Báo cáo</button>
+    </nav>
+
+    <!-- TỔNG QUAN -->
+    <section class="tab on" id="tab-ov">
+      <div class="grid2">
+        <div class="card"><h3>Hình dạng bình</h3><div class="svgbox" id="svgOv"></div>
+          <div class="small mut" style="margin-top:6px">Kéo mức lỏng ở thẻ “Thể tích & mức lỏng”. Hình vẽ theo tỷ lệ thật của kích thước nhập.</div></div>
+        <div>
+          <div class="card"><h3>Kích thước chính</h3><table class="kv" id="ovDims"></table></div>
+          <div class="card"><h3>Kiểm tra & lưu ý</h3><ul class="msgs" id="ovMsgs"></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TÍNH BỀN -->
+    <section class="tab" id="tab-st">
+      <div class="card"><h3>Ứng suất cho phép & áp suất tính toán</h3><div id="stSigma"></div></div>
+      <div class="card"><h3>Chiều dày yêu cầu và áp suất cho phép theo tôn đã chọn</h3><div id="stTable"></div></div>
+      <div class="grid2e">
+        <div class="card"><h3>Diễn giải công thức</h3><div id="stFormula"></div></div>
+        <div class="card"><h3>Thử áp lực thủy lực</h3><div id="stTest"></div></div>
+      </div>
+    </section>
+
+    <!-- THỂ TÍCH -->
+    <section class="tab" id="tab-vo">
+      <div class="grid2">
+        <div class="card">
+          <h3>Thể tích theo mức lỏng</h3>
+          <div class="lvl">
+            <label for="lvlRange">Mức lỏng H</label>
+            <input type="range" id="lvlRange" min="0" max="1000" step="1">
+            <div class="in"><input type="number" id="lvl" step="1" min="0"><span class="u">mm</span></div>
+          </div>
+          <div class="svgbox" id="svgVo"></div>
+          <div class="grid2e" style="margin-top:10px">
+            <table class="kv" id="voAt"></table>
+            <div>
+              <div class="lvl" style="grid-template-columns:1fr 140px">
+                <label for="tgtPct">Tìm mức lỏng cho % thể tích</label>
+                <div class="in"><input type="number" id="tgtPct" step="1" min="0" max="100"><span class="u">% V</span></div>
+              </div>
+              <table class="kv" id="voInv"></table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Thể tích chứa</h3>
+          <table class="kv" id="voTot"></table>
+          <div class="small mut" style="margin-top:8px" id="voNote"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <h3 style="margin:0">Bảng hiệu chuẩn mức lỏng – thể tích</h3>
+          <div class="row">
+            <label for="calStep" class="small mut">Bước</label>
+            <div class="in" style="width:170px"><select id="calStep">
+              <option value="10%">10 % chiều cao</option><option value="5%">5 % chiều cao</option>
+              <option value="100">mỗi 100 mm</option><option value="50">mỗi 50 mm</option><option value="10">mỗi 10 mm</option>
+            </select></div>
+            <button class="sbtn" id="btnCsv">Xuất CSV (Excel)</button>
+          </div>
+        </div>
+        <div class="scroll"><table id="calTable"></table></div>
+      </div>
+    </section>
+
+    <!-- KHỐI LƯỢNG -->
+    <section class="tab" id="tab-wt">
+      <div class="grid2e">
+        <div class="card"><h3>Khối lượng bình</h3><table id="wtTable"></table></div>
+        <div class="card"><h3>Tôn cần mua (ước tính)</h3><table id="wtPlate"></table>
+          <div class="small mut" style="margin-top:8px">Phôi đầu bình quy đổi theo diện tích mặt trung bình + gờ thẳng; xưởng dập có thể yêu cầu dư phôi riêng.</div></div>
+      </div>
+      <div class="card"><h3>Diện tích bề mặt ngoài (sơn, bảo ôn)</h3><table class="kv" id="wtArea"></table></div>
+    </section>
+
+    <!-- BÁO CÁO -->
+    <section class="tab" id="tab-rp">
+      <div class="row noprint" style="margin-bottom:10px"><button class="sbtn" onclick="window.print()">In / Lưu PDF</button><span class="small mut">Báo cáo lấy số liệu hiện hành. Chọn “Microsoft Print to PDF” để lưu file.</span></div>
+      <div class="rep" id="rep"></div>
+    </section>
+  </main>
+</div>
+<div class="foot">Công cụ hỗ trợ tính sơ bộ. Hồ sơ thiết kế chính thức cần kiểm tra lỗ khoét & gia cường, áp suất ngoài/chân không, tải gió, tải động đất, gối đỡ và ứng suất cục bộ theo tiêu chuẩn áp dụng.</div>
+
+<script>
+"use strict";
+// ======================= DỮ LIỆU =======================
+const UNIT={kgcm2:{k:0.0980665,n:'kg/cm²'},bar:{k:0.1,n:'bar'},MPa:{k:1,n:'MPa'},psi:{k:0.00689476,n:'psi'}};
+// Rm, Re: giá trị tối thiểu ở 20 °C (tôn dày ≤ 16 mm); lt: nhiệt độ thấp nhất tham khảo khi không thử va đập riêng
+const MATS={
+  SS400:{n:'SS400 (JIS G3101)',Rm:400,Re:245,rho:7850,lt:0},
+  CT3:{n:'CT3 / St3sp (GOST 380)',Rm:380,Re:245,rho:7850,lt:0},
+  SB410:{n:'SB410 (JIS G3103)',Rm:410,Re:225,rho:7850,lt:0},
+  A516_60:{n:'ASTM A516 Gr.60',Rm:415,Re:220,rho:7850,lt:-29},
+  A516_70:{n:'ASTM A516 Gr.70',Rm:485,Re:260,rho:7850,lt:-29},
+  Q345R:{n:'Q345R (GB 713)',Rm:510,Re:345,rho:7850,lt:-20},
+  SUS304:{n:'SUS304 / A240-304',Rm:520,Re:205,rho:7930,lt:-196},
+  SUS316L:{n:'SUS316L / A240-316L',Rm:485,Re:170,rho:7980,lt:-196},
+  CUSTOM:{n:'Vật liệu khác (nhập tay Rm, Re)'}
+};
+const HEADS={ell:{n:'Elip 2:1',k:0.25},fd:{n:'Chỏm cầu F&D (R=D, r=6%D)',k:0.1693},hemi:{n:'Bán cầu',k:0.5},flat:{n:'Phẳng',k:0}};
+const PLATES=[3,4,5,6,8,10,12,14,16,18,20,22,25,28,30,32,36,40,45,50,60];
+const PHI=[['1','1,00 – hàn giáp mối 2 phía, RT 100%'],['0.95','0,95'],['0.9','0,90'],['0.85','0,85 – RT xác suất'],['0.8','0,80'],['0.7','0,70 – không chụp RT']];
+const PLATE_OPTS=[['auto','Tự động']].concat(PLATES.map(t=>[String(t),t+' mm']));
+const today=new Date().toISOString().slice(0,10);
+
+const GROUPS=[
+ {t:'1. Thông tin dự án',open:false,f:[
+  {id:'prjCode',l:'Mã dự án',type:'text',def:''},
+  {id:'customer',l:'Khách hàng',type:'text',def:''},
+  {id:'address',l:'Địa điểm',type:'text',def:''},
+  {id:'tag',l:'Ký hiệu bình',type:'text',def:'HR-01'},
+  {id:'service',l:'Môi chất',type:'text',def:'NH3'},
+  {id:'model',l:'Model',type:'text',def:''},
+  {id:'serial',l:'Số chế tạo',type:'text',def:''},
+  {id:'by',l:'Người lập',type:'text',def:''},
+  {id:'date',l:'Ngày lập',type:'date',def:today}]},
+ {t:'2. Hình học',open:true,f:[
+  {id:'orient',l:'Kiểu bình',type:'seg',opts:[['V','Bình đứng'],['H','Bình nằm']],def:'V'},
+  {id:'head',l:'Kiểu đầu bình',type:'select',opts:Object.entries(HEADS).map(([k,v])=>[k,v.n]),def:'ell'},
+  {id:'diaMode',l:'Đường kính nhập theo',type:'seg',opts:[['OD','Ngoài OD'],['ID','Trong ID']],def:'OD'},
+  {id:'dia',l:'Đường kính',type:'num',u:'mm',def:1000,step:1,min:100},
+  {id:'lenMode',l:'Chiều dài nhập theo',type:'seg',opts:[['OA','Tổng thể'],['TT','Thân T–T']],def:'OA',hint:'T–T: giữa hai đường tiếp tuyến đầu–thân (gồm gờ thẳng)'},
+  {id:'len',l:'Chiều dài',type:'num',u:'mm',def:3000,step:10,min:100},
+  {id:'sf',l:'Gờ thẳng đầu bình SF',type:'num',u:'mm',def:25,step:1,min:0,show:I=>I.head!=='flat'}]},
+ {t:'3. Điều kiện thiết kế',open:true,f:[
+  {id:'std',l:'Tiêu chuẩn tính',type:'seg',opts:[['TCVN','TCVN 8366'],['ASME','ASME VIII-1']],def:'TCVN'},
+  {id:'pUnit',l:'Đơn vị áp suất',type:'select',opts:Object.entries(UNIT).map(([k,v])=>[k,v.n]),def:'kgcm2'},
+  {id:'pDesign',l:'Áp suất thiết kế P',type:'num',uFn:I=>UNIT[I.pUnit].n,def:13,step:0.1,min:0},
+  {id:'tDesign',l:'Nhiệt độ thiết kế max',type:'num',u:'°C',def:50,step:1},
+  {id:'tMin',l:'Nhiệt độ thiết kế min',type:'num',u:'°C',def:-10,step:1},
+  {id:'fluidRho',l:'Khối lượng riêng chất lỏng',type:'num',u:'kg/m³',def:640,step:1,min:0,hint:'NH3 lỏng ≈ 640 (0 °C), 682 (−33 °C); nước 1000'},
+  {id:'fillMax',l:'Mức nạp vận hành',type:'num',u:'% V',def:80,step:1,min:0,max:100},
+  {id:'staticHead',l:'Cộng áp thủy tĩnh của cột lỏng vào áp suất tính',type:'check',def:true}]},
+ {t:'4. Vật liệu & ứng suất cho phép',open:true,f:[
+  {id:'mat',l:'Vật liệu',type:'select',opts:Object.entries(MATS).map(([k,v])=>[k,v.n]),def:'SS400'},
+  {id:'Rm',l:'Giới hạn bền Rm',type:'num',u:'MPa',def:400,step:1},
+  {id:'Re',l:'Giới hạn chảy Re',type:'num',u:'MPa',def:245,step:1},
+  {id:'rho',l:'Khối lượng riêng thép',type:'num',u:'kg/m³',def:7850,step:10},
+  {id:'nB',l:'Hệ số an toàn theo Rm',lFn:I=>I.std==='TCVN'?'Hệ số an toàn n_B (theo Rm)':'Hệ số theo Rm (ASME: 3,5)',type:'num',def:2.6,step:0.1,min:1},
+  {id:'nT',l:'Hệ số an toàn theo Re',lFn:I=>I.std==='TCVN'?'Hệ số an toàn n_T (theo Re)':'Hệ số theo Re (ASME: 1,5)',type:'num',def:1.5,step:0.05,min:1},
+  {id:'eta',l:'Hệ số hiệu chỉnh η',type:'num',def:1,step:0.05,min:0.5,max:1,show:I=>I.std==='TCVN',hint:'1,0 thông thường; có thể lấy 0,9 cho môi chất độc, dễ cháy nổ'},
+  {id:'sigOverride',l:'Nhập tay ứng suất cho phép (theo bảng tra ở nhiệt độ thiết kế)',type:'check',def:false},
+  {id:'sigVal',l:'Ứng suất cho phép nhập tay',type:'num',u:'MPa',def:138,step:1,show:I=>I.sigOverride}]},
+ {t:'5. Mối hàn & dung sai',open:true,f:[
+  {id:'phiShell',l:'Hệ số bền mối hàn vỏ φ',type:'select',opts:PHI,def:'0.85'},
+  {id:'phiHead',l:'Hệ số bền mối hàn đầu φ',type:'select',opts:PHI,def:'1',hint:'Đầu dập liền tấm: 1,0; đầu ghép từ nhiều tấm: theo kiểm tra mối hàn'},
+  {id:'C1',l:'Dự phòng ăn mòn C₁',type:'num',u:'mm',def:2,step:0.1,min:0},
+  {id:'C2',l:'Dung sai âm của tôn C₂',type:'num',u:'mm',def:0.3,step:0.1,min:0},
+  {id:'thin',l:'Mỏng đi khi dập đầu',type:'num',u:'%',def:10,step:1,min:0,max:30,show:I=>I.head!=='flat'},
+  {id:'Kflat',l:'Hệ số đầu phẳng K',type:'num',def:0.53,step:0.01,show:I=>I.head==='flat',hint:'TCVN: K = 0,53 (hàn góc); ASME UG-34: K = √C, C = 0,33 → 0,574'}]},
+ {t:'6. Chọn tôn & vật tư',open:true,f:[
+  {id:'tShellSel',l:'Chiều dày tôn vỏ',type:'select',opts:PLATE_OPTS,def:'auto'},
+  {id:'tHeadSel',l:'Chiều dày tôn đầu',type:'select',opts:PLATE_OPTS,def:'auto'},
+  {id:'plateW',l:'Khổ tôn – rộng',type:'num',u:'mm',def:1500,step:10,min:100},
+  {id:'plateL',l:'Khổ tôn – dài',type:'num',u:'mm',def:6000,step:10,min:100},
+  {id:'accPct',l:'Phụ kiện (cổ ống, mặt bích, chân đế)',type:'num',u:'%',def:10,step:1,min:0}]}
+];
+const FIELDS={};GROUPS.forEach(g=>g.f.forEach(f=>FIELDS[f.id]=f));
+const EXTRA_DEF={level:null,tgt:80,calStep:'10%'};
+// Khóa localStorage có tiền tố tên repo vì chạy chung origin với các app khác.
+const LS_KEY='VESSELcalc:state';
+const BUILD_VERSION='1.0.0';
+
+// ======================= TIỆN ÍCH =======================
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.min(Math.max(x,a),b);
+const nf=(x,d=2)=>(x==null||!isFinite(x))?'—':x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let STATE={};
+function defaults(){const s={};for(const id in FIELDS)s[id]=FIELDS[id].def;return Object.assign(s,EXTRA_DEF);}
+function readI(){
+  const I={};
+  for(const id in FIELDS){const f=FIELDS[id],v=STATE[id];
+    if(f.type==='num')I[id]=Number(v);else if(f.type==='check')I[id]=!!v;else I[id]=v;}
+  I.phiShell=Number(I.phiShell);I.phiHead=Number(I.phiHead);
+  return I;
+}
+
+// ======================= TÍNH TOÁN =======================
+function nextPlate(t){for(const p of PLATES)if(p>=t-1e-9)return p;return null;}
+
+function geom(I,tS,tH){
+  const Di=I.diaMode==='OD'?I.dia-2*tS:I.dia;
+  const Do=Di+2*tS;
+  const hi=HEADS[I.head].k*Di;
+  const he=I.head==='flat'?tH:hi+tH;
+  const LTT=I.lenMode==='TT'?I.len:I.len-2*he;
+  const LOA=LTT+2*he;
+  const Hmax=I.orient==='V'?LTT+2*hi:Di;
+  return {Di,Do,hi,he,LTT,LOA,Hmax};
+}
+
+// Vỏ trụ chịu áp trong. D: đường kính trong đã trừ ăn mòn (mm), P: MPa, S: MPa
+function shellEq(std,P,D,S,phi){
+  if(std==='TCVN'){
+    const den=2*phi*S-P;
+    return {t:den>0?P*D/den:Infinity, mawp:te=>2*S*phi*te/(D+te),
+      f:'s = P·D / (2·φ·[σ] − P)', sub:`s = ${nf(P,4)}·${nf(D,1)} / (2·${nf(phi,2)}·${nf(S,1)} − ${nf(P,4)})`,
+      fm:'[P] = 2·φ·[σ]·(s − c) / (D + (s − c))'};
+  }
+  const R=D/2,den=S*phi-0.6*P;
+  return {t:den>0?P*R/den:Infinity, mawp:te=>S*phi*te/(R+0.6*te),
+    f:'t = P·R / (S·E − 0,6·P)   (UG-27(c)(1))', sub:`t = ${nf(P,4)}·${nf(R,1)} / (${nf(S,1)}·${nf(phi,2)} − 0,6·${nf(P,4)})`,
+    fm:'MAWP = S·E·t / (R + 0,6·t)'};
+}
+// Đầu bình. D: đường kính trong đã trừ ăn mòn
+function headEq(std,type,P,D,S,phi,K){
+  if(type==='ell'){
+    if(std==='TCVN'){const R=D,den=2*phi*S-0.5*P;
+      return {t:den>0?P*R/den:Infinity,mawp:te=>2*phi*S*te/(R+0.5*te),
+        f:'s = P·R / (2·φ·[σ] − 0,5·P),  R = D²/(4H) = D (elip 2:1)',sub:`s = ${nf(P,4)}·${nf(R,1)} / (2·${nf(phi,2)}·${nf(S,1)} − 0,5·${nf(P,4)})`,
+        fm:'[P] = 2·φ·[σ]·(s − c) / (R + 0,5·(s − c))'};}
+    const den=2*S*phi-0.2*P;
+    return {t:den>0?P*D/den:Infinity,mawp:te=>2*S*phi*te/(D+0.2*te),
+      f:'t = P·D / (2·S·E − 0,2·P)   (UG-32 / 1-4)',sub:`t = ${nf(P,4)}·${nf(D,1)} / (2·${nf(S,1)}·${nf(phi,2)} − 0,2·${nf(P,4)})`,
+      fm:'MAWP = 2·S·E·t / (D + 0,2·t)'};
+  }
+  if(type==='hemi'){
+    const R=D/2;
+    if(std==='TCVN'){const den=2*phi*S-0.5*P;
+      return {t:den>0?P*R/den:Infinity,mawp:te=>2*phi*S*te/(R+0.5*te),
+        f:'s = P·R / (2·φ·[σ] − 0,5·P),  R = D/2',sub:`s = ${nf(P,4)}·${nf(R,1)} / (2·${nf(phi,2)}·${nf(S,1)} − 0,5·${nf(P,4)})`,
+        fm:'[P] = 2·φ·[σ]·(s − c) / (R + 0,5·(s − c))'};}
+    const den=2*S*phi-0.2*P;
+    return {t:den>0?P*R/den:Infinity,mawp:te=>2*S*phi*te/(R+0.2*te),
+      f:'t = P·L / (2·S·E − 0,2·P),  L = D/2',sub:`t = ${nf(P,4)}·${nf(R,1)} / (2·${nf(S,1)}·${nf(phi,2)} − 0,2·${nf(P,4)})`,
+      fm:'MAWP = 2·S·E·t / (L + 0,2·t)'};
+  }
+  if(type==='fd'){
+    const L=D,M=0.25*(3+Math.sqrt(1/0.06)),den=2*S*phi-0.2*P;
+    return {t:den>0?P*L*M/den:Infinity,mawp:te=>2*S*phi*te/(L*M+0.2*te),
+      f:'t = P·L·M / (2·[σ]·φ − 0,2·P),  L = D, r = 0,06D, M = ¼(3 + √(L/r)) = 1,77',
+      sub:`t = ${nf(P,4)}·${nf(L,1)}·${nf(M,3)} / (2·${nf(S,1)}·${nf(phi,2)} − 0,2·${nf(P,4)})`,
+      fm:'[P] = 2·[σ]·φ·t / (L·M + 0,2·t)'};
+  }
+  // flat
+  return {t:K*D*Math.sqrt(P/(phi*S)),mawp:te=>phi*S*Math.pow(te/(K*D),2),
+    f:'s = K·D·√(P / (φ·[σ]))',sub:`s = ${nf(K,3)}·${nf(D,1)}·√(${nf(P,4)} / (${nf(phi,2)}·${nf(S,1)}))`,
+    fm:'[P] = φ·[σ]·((s − c) / (K·D))²'};
+}
+
+function calc(I){
+  const W=[];
+  const P=I.pDesign*UNIT[I.pUnit].k;
+  const flat=I.head==='flat', fth=flat?0:clamp(I.thin,0,50)/100;
+  const C1=Math.max(0,I.C1||0), C2=Math.max(0,I.C2||0);
+  const Sauto=(I.std==='TCVN'?(I.eta||1):1)*Math.min(I.Rm/I.nB,I.Re/I.nT);
+  const S=(I.sigOverride&&I.sigVal>0)?I.sigVal:Sauto;
+  const Stest=I.std==='TCVN'?I.Re/1.1:0.9*I.Re;
+  const autoS=I.tShellSel==='auto',autoH=I.tHeadSel==='auto';
+  let tS=autoS?6:+I.tShellSel, tH=autoH?6:+I.tHeadSel, r=null, overS=false, overH=false;
+  for(let it=0;it<15;it++){
+    const g=geom(I,tS,tH);
+    const Pst=I.staticHead?I.fluidRho*9.81*Math.max(g.Hmax,0)/1000/1e6:0;
+    const Pc=P+Pst, Dc=g.Di+2*C1;
+    const sh=shellEq(I.std,Pc,Dc,S,I.phiShell);
+    const hd=headEq(I.std,I.head,Pc,Dc,S,I.phiHead,I.Kflat);
+    const tSn=Math.max(sh.t+C1+C2,1.5+C1+C2);
+    const tHn=Math.max((hd.t+C1)/(1-fth)+C2,(1.5+C1)/(1-fth)+C2);
+    let nS=tS,nH=tH;
+    if(autoS){const p=nextPlate(tSn);overS=p==null;nS=p??PLATES[PLATES.length-1];}
+    if(autoH){const p=nextPlate(tHn);overH=p==null;nH=p??PLATES[PLATES.length-1];}
+    r={g,P,Pst,Pc,Dc,sh,hd,tSn,tHn};
+    if(nS===tS&&nH===tH)break;
+    tS=nS;tH=nH;
+  }
+  const {g,Pc,Dc,sh,hd}=r;
+  // Đánh giá
+  const teS=tS-C2-C1, teH=(tH-C2)*(1-fth)-C1;
+  const mS=teS>0?sh.mawp(teS):0, mH=teH>0?hd.mawp(teH):0;
+  const shell={name:'Vỏ trụ',t:sh.t,tn:r.tSn,sel:tS,te:teS,mawp:mS,util:mS>0?Pc/mS:Infinity,ok:mS>=Pc*(1-1e-9)&&teS>0};
+  const headR={name:'Đầu bình ('+HEADS[I.head].n+') × 2',t:hd.t,tn:r.tHn,sel:tH,te:teH,mawp:mH,util:mH>0?Pc/mH:Infinity,ok:mH>=Pc*(1-1e-9)&&teH>0};
+  const mawp=Math.min(mS,mH);
+  // Thử thủy lực (bình mới, chưa ăn mòn)
+  const Pt=I.std==='TCVN'?(P<=0.5?Math.max(1.5*P,0.2):Math.max(1.25*P,P+0.3)):1.3*P;
+  const PtBot=Pt+1000*9.81*Math.max(g.Hmax,0)/1000/1e6;
+  const shT=shellEq(I.std,0,g.Di,Stest,I.phiShell), hdT=headEq(I.std,I.head,0,g.Di,Stest,I.phiHead,I.Kflat);
+  const ptS=shT.mawp(tS-C2), ptH=hdT.mawp((tH-C2)*(1-fth));
+  const test={Pt,PtBot,Stest,ptS,ptH,ok:Math.min(ptS,ptH)>=PtBot};
+  // Thể tích
+  const vm=volModel(g,I.head);
+  // Khối lượng
+  const wt=weights(I,g,tS,tH,vm);
+
+  // Cảnh báo
+  if(!(P>0))W.push(['err','Áp suất thiết kế phải lớn hơn 0.']);
+  if(g.Di<=0)W.push(['err','Đường kính trong ≤ 0: kiểm tra đường kính và chiều dày tôn.']);
+  if(g.LTT<=0)W.push(['err','Chiều dài thân trụ T–T ≤ 0: chiều dài tổng thể nhỏ hơn tổng chiều sâu hai đầu bình.']);
+  if(!isFinite(sh.t)||!isFinite(hd.t))W.push(['err','Áp suất quá lớn so với ứng suất cho phép: công thức vỏ mỏng không áp dụng được.']);
+  if(overS||overH)W.push(['err','Chiều dày yêu cầu vượt tôn dày nhất trong danh sách ('+PLATES[PLATES.length-1]+' mm).']);
+  if(!shell.ok)W.push(['err','Vỏ trụ KHÔNG ĐẠT: áp suất cho phép '+nf(mS,3)+' MPa < áp suất tính '+nf(Pc,3)+' MPa. Tăng chiều dày tôn vỏ.']);
+  if(!headR.ok)W.push(['err','Đầu bình KHÔNG ĐẠT: áp suất cho phép '+nf(mH,3)+' MPa < áp suất tính '+nf(Pc,3)+' MPa. Tăng chiều dày tôn đầu.']);
+  if(!test.ok&&P>0)W.push(['err','Ứng suất khi thử thủy lực vượt giới hạn ('+(I.std==='TCVN'?'Re/1,1':'0,9·Re')+').']);
+  if(I.std==='TCVN'&&Dc>0&&(teS)/Dc>0.1)W.push(['warn','(s − c)/D = '+nf(teS/Dc,3)+' > 0,1: vượt phạm vi công thức vỏ mỏng của TCVN.']);
+  if(I.std==='ASME'&&(Pc>0.385*S*I.phiShell||sh.t>Dc/4))W.push(['warn','Vượt giới hạn UG-27 (P > 0,385·S·E hoặc t > R/2): dùng công thức Appendix 1-2.']);
+  if(!flat&&(tH-C2)*(1-fth)<tS-C2-0.01&&I.diaMode==='OD'&&tH<tS)W.push(['info','Tôn đầu mỏng hơn tôn vỏ: cần vát mép chuyển tiếp 1:3 tại mối hàn đầu–thân.']);
+  const mat=MATS[I.mat];
+  if(mat&&mat.lt!=null&&I.tMin<mat.lt)W.push(['warn','Nhiệt độ min '+I.tMin+' °C thấp hơn mức tham khảo của '+mat.n+' ('+mat.lt+' °C): chọn thép chịu lạnh hoặc yêu cầu thử va đập (Charpy) ở nhiệt độ min.']);
+  if(I.tDesign>150&&!I.sigOverride)W.push(['warn','Nhiệt độ thiết kế > 150 °C: ứng suất cho phép đang lấy theo cơ tính ở 20 °C. Tra bảng ở nhiệt độ thiết kế và nhập tay.']);
+  if(I.sigOverride)W.push(['info','Đang dùng ứng suất cho phép nhập tay: '+nf(S,1)+' MPa (tự tính: '+nf(Sauto,1)+' MPa).']);
+  if(r.Pst>0.05*r.P&&I.staticHead)W.push(['info','Áp thủy tĩnh cột lỏng '+nf(r.Pst,4)+' MPa (> 5% P) đã được cộng vào áp suất tính.']);
+  if(P>0.07)W.push(['info','P > 0,7 bar: bình thuộc đối tượng QCVN 01:2008/BLĐTBXH, phải khai báo, kiểm định trước khi sử dụng.']);
+  if(I.head==='fd')W.push(['info','Đầu F&D tính theo hình dạng tiêu chuẩn R = D, r = 6%D; thể tích theo 0,0809·D³.']);
+  if(I.head==='flat')W.push(['info','Đầu phẳng: chiều dày lớn, chỉ nên dùng cho bình nhỏ hoặc nắp tháo được.']);
+  return {I,P,Pst:r.Pst,Pc,Dc,S,Sauto,g,sh,hd,shell,head:headR,mawp,test,vm,wt,tS,tH,fth,C1,C2,W,
+    ok:shell.ok&&headR.ok&&test.ok&&g.LTT>0&&g.Di>0&&P>0};
+}
+
+// ---- Thể tích (m³) ----
+function volModel(g,head){
+  const D=Math.max(g.Di,0)/1000,R=D/2,L=Math.max(g.LTT,0)/1000,b=g.hi/1000;
+  let Vh=0,k=1;
+  if(head==='ell'||head==='hemi')Vh=2/3*Math.PI*R*R*b;
+  else if(head==='fd'){Vh=0.0809*D*D*D;k=b>0?Vh/(2/3*Math.PI*R*R*b):1;}
+  const Vc=Math.PI*R*R*L;
+  return {D,R,L,b,Vh,Vc,k,V:Vc+2*Vh,H:0};
+}
+function volAt(zmm,vm,orient){
+  const z=zmm/1000,{R,L,b,k}=vm;
+  if(R<=0)return 0;
+  if(orient==='H'){
+    const h=clamp(z,0,2*R);
+    const A=R*R*Math.acos(clamp((R-h)/R,-1,1))-(R-h)*Math.sqrt(Math.max(0,2*R*h-h*h));
+    const heads=b>0?2*k*(b/R)*Math.PI*h*h*(3*R-h)/6:0;
+    return A*L+heads;
+  }
+  const H=L+2*b,zz=clamp(z,0,H);
+  const cap=u=>b>0?k*Math.PI*R*R*u*u*(b-u/3)/(b*b):0;
+  if(zz<=b)return cap(zz);
+  if(zz<=b+L)return vm.Vh+Math.PI*R*R*(zz-b);
+  return vm.Vh+vm.Vc+(vm.Vh-cap(H-zz));
+}
+function levelForVol(V,vm,orient,Hmax){
+  let lo=0,hi=Hmax;
+  for(let i=0;i<60;i++){const m=(lo+hi)/2;if(volAt(m,vm,orient)<V)lo=m;else hi=m;}
+  return (lo+hi)/2;
+}
+
+// ---- Khối lượng & diện tích ----
+function halfSpheroid(a,c){ // diện tích nửa elipxoit tròn xoay, bán kính a, chiều sâu c
+  if(a<=0)return 0;
+  if(c<=0)return Math.PI*a*a;
+  if(Math.abs(a-c)<1e-9)return 2*Math.PI*a*a;
+  if(c<a){const e=Math.sqrt(1-c*c/(a*a));return Math.PI*a*a*(1+(1-e*e)/e*Math.atanh(e));}
+  const e=Math.sqrt(1-a*a/(c*c));return Math.PI*a*a*(1+c/(a*e)*Math.asin(e));
+}
+function weights(I,g,tS,tH,vm){
+  const rho=I.rho*1e-9, flat=I.head==='flat', SF=flat?0:Math.max(0,I.sf||0);
+  const Dm=g.Di+tS, Lsh=Math.max(0,g.LTT-2*SF);
+  const Wsh=Math.PI*Dm*tS*Lsh*rho;
+  let Ahd,blank;
+  if(flat){Ahd=Math.PI/4*g.Do*g.Do;blank=g.Do;}
+  else{Ahd=halfSpheroid((g.Di+tH)/2,g.hi+tH/2)+Math.PI*(g.Di+tH)*SF;blank=Math.ceil(Math.sqrt(4*Ahd/Math.PI)/10)*10;}
+  const Whd=Ahd*tH*rho;
+  const base=Wsh+2*Whd, acc=base*Math.max(0,I.accPct||0)/100, empty=base+acc;
+  const water=empty+vm.V*1000, oper=empty+vm.V*clamp(I.fillMax,0,100)/100*I.fluidRho;
+  // tôn mua
+  const circ=Math.PI*Dm, nCourse=Lsh>0?Math.ceil(Lsh/I.plateW):0, nPer=Math.ceil(circ/I.plateL);
+  const nShell=nCourse*nPer, WbuyS=nShell*I.plateW*I.plateL*tS*rho;
+  const WbuyH=2*blank*blank*tH*rho;
+  // diện tích ngoài
+  const Ash=Math.PI*g.Do*Math.max(g.LTT,0)/1e6;
+  const Ah1=(flat?Math.PI/4*g.Do*g.Do:halfSpheroid(g.Do/2,g.hi+tH))/1e6;
+  return {Dm,Lsh,Wsh,Whd,Ahd,blank,acc,empty,water,oper,circ,nCourse,nPer,nShell,WbuyS,WbuyH,Ash,Ah1,Aall:Ash+2*Ah1};
+}
+
+// ======================= HÌNH VẼ (SVG) =======================
+function svgVessel(R,level,sfx){
+  const I=R.I,g=R.g,flat=I.head==='flat';
+  if(!(g.Do>0&&g.LTT>0&&g.Di>0))return '<div style="padding:40px;text-align:center;color:#b91c1c">Kích thước không hợp lệ</div>';
+  const W=I.orient==='H'?820:600,H=I.orient==='H'?380:520,FS=19;
+  const steel='#cbd5e1',ln='#334155',dim='#64748b',liq='rgba(37,99,235,.38)';
+  let out,inn,liqY,parts='',s;
+  const defs=`<defs><marker id="ar${sfx}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${dim}"/></marker></defs>`;
+  const dl=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${dim}" stroke-width="1" marker-start="url(#ar${sfx})" marker-end="url(#ar${sfx})"/>`;
+  const tx=(x,y,t,a='middle',rot=0)=>`<text x="${x}" y="${y}" font-size="${FS}" fill="#334155" text-anchor="${a}" ${rot?`transform="rotate(${rot} ${x} ${y})"`:''}>${t}</text>`;
+  const ext=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#94a3b8" stroke-width=".8"/>`;
+  if(I.orient==='H'){
+    const m={l:90,r:150,t:56,b:90};
+    s=Math.min((W-m.l-m.r)/g.LOA,(H-m.t-m.b)/g.Do);
+    const cx=m.l+(W-m.l-m.r)/2,cy=m.t+(H-m.t-m.b)/2;
+    const x1=cx-g.LTT*s/2,x2=cx+g.LTT*s/2,Ro=g.Do*s/2,Ri=g.Di*s/2,eo=g.he*s,ei=g.hi*s;
+    const capR=(x,r,e,fl)=>fl||e<=0.01?`L${x+(fl?e:0)},${cy-r} L${x+(fl?e:0)},${cy+r} L${x},${cy+r}`:`A${e},${r} 0 0 1 ${x},${cy+r}`;
+    const capL=(x,r,e,fl)=>fl||e<=0.01?`L${x-(fl?e:0)},${cy+r} L${x-(fl?e:0)},${cy-r} L${x},${cy-r}`:`A${e},${r} 0 0 1 ${x},${cy-r}`;
+    out=`M${x1},${cy-Ro} L${x2},${cy-Ro} ${capR(x2,Ro,eo,flat)} L${x1},${cy+Ro} ${capL(x1,Ro,eo,flat)} Z`;
+    inn=`M${x1},${cy-Ri} L${x2},${cy-Ri} ${capR(x2,Ri,ei,false)} L${x1},${cy+Ri} ${capL(x1,Ri,ei,false)} Z`;
+    liqY=cy+Ri-clamp(level,0,g.Hmax)*s;
+    const xa=x1-eo,xb=x2+eo,yb=cy+Ro;
+    parts+=`<line x1="${xa-12}" y1="${cy}" x2="${xb+12}" y2="${cy}" stroke="#94a3b8" stroke-dasharray="10 3 2 3" stroke-width=".8"/>`;
+    parts+=`<line x1="${x1}" y1="${cy-Ro-10}" x2="${x1}" y2="${yb+10}" stroke="#94a3b8" stroke-dasharray="4 3"/><line x1="${x2}" y1="${cy-Ro-10}" x2="${x2}" y2="${yb+10}" stroke="#94a3b8" stroke-dasharray="4 3"/>`;
+    parts+=ext(xa,cy,xa,yb+56)+ext(xb,cy,xb,yb+56)+dl(xa,yb+48,xb,yb+48)+tx(cx,yb+42,'L tổng = '+nf(g.LOA,0)+' mm');
+    parts+=dl(x1,cy-Ro-22,x2,cy-Ro-22)+tx(cx,cy-Ro-29,'L T–T = '+nf(g.LTT,0)+' mm');
+    parts+=ext(xa-40,cy-Ro,x1,cy-Ro)+ext(xa-40,yb,x1,yb)+dl(xa-34,cy-Ro,xa-34,yb)+tx(xa-42,cy,'OD '+nf(g.Do,0),'middle',-90);
+    parts+=`<line x1="${xb+6}" y1="${liqY}" x2="${xb+40}" y2="${liqY}" stroke="#1d4ed8" stroke-width="1.4"/>`+`<text x="${xb+44}" y="${liqY+6}" font-size="${FS}" fill="#1d4ed8">H = ${nf(level,0)}</text>`;
+  }else{
+    const m={l:140,r:170,t:30,b:66};
+    s=Math.min((W-m.l-m.r)/g.Do,(H-m.t-m.b)/g.LOA);
+    const cx=m.l+(W-m.l-m.r)/2;
+    const yT=m.t+((H-m.t-m.b)-g.LOA*s)/2+g.he*s, yB=yT+g.LTT*s;
+    const Ro=g.Do*s/2,Ri=g.Di*s/2,eo=g.he*s,ei=g.hi*s;
+    const capT=(r,e,fl)=>fl||e<=0.01?`L${cx-r},${yT-(fl?e:0)} L${cx+r},${yT-(fl?e:0)} L${cx+r},${yT}`:`A${r},${e} 0 0 1 ${cx+r},${yT}`;
+    const capB=(r,e,fl)=>fl||e<=0.01?`L${cx+r},${yB+(fl?e:0)} L${cx-r},${yB+(fl?e:0)} L${cx-r},${yB}`:`A${r},${e} 0 0 1 ${cx-r},${yB}`;
+    out=`M${cx-Ro},${yT} ${capT(Ro,eo,flat)} L${cx+Ro},${yB} ${capB(Ro,eo,flat)} Z`;
+    inn=`M${cx-Ri},${yT} ${capT(Ri,ei,false)} L${cx+Ri},${yB} ${capB(Ri,ei,false)} Z`;
+    const y0=yB+ei; liqY=y0-clamp(level,0,g.Hmax)*s;
+    const ya=yT-eo,yb=yB+eo,xl=cx-Ro;
+    parts+=`<line x1="${cx}" y1="${ya-12}" x2="${cx}" y2="${yb+12}" stroke="#94a3b8" stroke-dasharray="10 3 2 3" stroke-width=".8"/>`;
+    parts+=`<line x1="${xl-10}" y1="${yT}" x2="${cx+Ro+10}" y2="${yT}" stroke="#94a3b8" stroke-dasharray="4 3"/><line x1="${xl-10}" y1="${yB}" x2="${cx+Ro+10}" y2="${yB}" stroke="#94a3b8" stroke-dasharray="4 3"/>`;
+    parts+=ext(cx,ya,xl-86,ya)+ext(cx,yb,xl-86,yb)+dl(xl-80,ya,xl-80,yb)+tx(xl-88,(ya+yb)/2,'L tổng = '+nf(g.LOA,0),'middle',-90);
+    parts+=dl(xl-34,yT,xl-34,yB)+tx(xl-42,(yT+yB)/2,'T–T = '+nf(g.LTT,0),'middle',-90);
+    parts+=ext(cx-Ro,yB,cx-Ro,yb+40)+ext(cx+Ro,yB,cx+Ro,yb+40)+dl(cx-Ro,yb+34,cx+Ro,yb+34)+tx(cx,yb+28,'OD '+nf(g.Do,0));
+    parts+=`<line x1="${cx+Ro+6}" y1="${liqY}" x2="${cx+Ro+46}" y2="${liqY}" stroke="#1d4ed8" stroke-width="1.4"/>`+`<text x="${cx+Ro+50}" y="${liqY+6}" font-size="${FS}" fill="#1d4ed8">H = ${nf(level,0)}</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs}
+    <clipPath id="cp${sfx}"><path d="${inn}"/></clipPath>
+    <path d="${out}" fill="${steel}" stroke="${ln}" stroke-width="1.6"/>
+    <path d="${inn}" fill="#fff" stroke="${ln}" stroke-width=".8"/>
+    <rect x="0" y="${liqY}" width="${W}" height="${H}" fill="${liq}" clip-path="url(#cp${sfx})"/>
+    ${parts}</svg>`;
+}
+
+// ======================= GIAO DIỆN =======================
+function fieldHTML(f){
+  const v=STATE[f.id];
+  const hint=f.hint?`<div class="hint">${f.hint}</div>`:'';
+  if(f.type==='check')return `<div class="f" id="row-${f.id}"><label class="chk"><input type="checkbox" id="${f.id}" ${v?'checked':''}> <span>${f.l}</span></label>${hint}</div>`;
+  let ctl;
+  if(f.type==='seg')ctl=`<div class="seg" id="${f.id}">${f.opts.map(o=>`<button type="button" data-v="${o[0]}" class="${v===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+  else if(f.type==='select')ctl=`<div class="in"><select id="${f.id}">${f.opts.map(o=>`<option value="${o[0]}" ${String(v)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;
+  else if(f.type==='num')ctl=`<div class="in"><input type="number" id="${f.id}" value="${esc(v)}" ${f.step!=null?`step="${f.step}"`:''} ${f.min!=null?`min="${f.min}"`:''} ${f.max!=null?`max="${f.max}"`:''}><span class="u" id="u-${f.id}">${f.u||''}</span></div>`;
+  else ctl=`<div class="in"><input type="${f.type}" id="${f.id}" value="${esc(v)}"></div>`;
+  return `<div class="f ${f.type==='text'||f.type==='date'?'txt':''}" id="row-${f.id}"><label for="${f.id}" id="l-${f.id}">${f.l}</label>${ctl}${hint}</div>`;
+}
+function buildSide(){
+  $('#side').innerHTML=GROUPS.map(g=>`<details class="grp" ${g.open?'open':''}><summary>${g.t}</summary><div class="fields">${g.f.map(fieldHTML).join('')}</div></details>`).join('');
+}
+function refreshSide(){
+  const I=readI();
+  for(const id in FIELDS){
+    const f=FIELDS[id],row=document.getElementById('row-'+id);
+    if(f.show)row.style.display=f.show(I)?'':'none';
+    if(f.uFn)document.getElementById('u-'+id).textContent=f.uFn(I);
+    if(f.lFn)document.getElementById('l-'+id).textContent=f.lFn(I);
+    const el=document.getElementById(id);
+    if(f.type==='seg')el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===STATE[id]));
+    else if(f.type==='check')el.checked=!!STATE[id];
+    else if(document.activeElement!==el)el.value=STATE[id];
+  }
+}
+function onField(id,val){
+  const old=STATE[id];STATE[id]=val;
+  if(id==='mat'&&MATS[val]&&MATS[val].Rm){STATE.Rm=MATS[val].Rm;STATE.Re=MATS[val].Re;STATE.rho=MATS[val].rho;}
+  if(id==='std'&&old!==val){STATE.nB=val==='TCVN'?2.6:3.5;STATE.nT=1.5;STATE.Kflat=val==='TCVN'?0.53:0.574;}
+  if(id==='pUnit'&&old!==val){STATE.pDesign=+(Number(STATE.pDesign)*UNIT[old].k/UNIT[val].k).toFixed(4);}
+  if((id==='Rm'||id==='Re')&&STATE.mat!=='CUSTOM'){const m=MATS[STATE.mat];if(m&&(Number(STATE.Rm)!==m.Rm||Number(STATE.Re)!==m.Re))STATE.mat='CUSTOM';}
+  refreshSide();update();
+}
+function bindSide(){
+  const side=$('#side');
+  const h=e=>{const el=e.target;if(!el.id||!FIELDS[el.id])return;const f=FIELDS[el.id];
+    onField(el.id,f.type==='check'?el.checked:el.value);};
+  side.addEventListener('input',h);side.addEventListener('change',h);
+  side.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;onField(b.parentElement.id,b.dataset.v);});
+}
+
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(STATE))}catch(e){}},300);}
+
+function pu(x,d){const I=readI();return (x==null||!isFinite(x))?'—':nf(x/UNIT[I.pUnit].k,d??2)+' '+UNIT[I.pUnit].n;}
+function kv(rows){return rows.map(r=>r?`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`:'').join('');}
+function badge(ok){return `<span class="badge ${ok?'ok':'bad'}">${ok?'ĐẠT':'KHÔNG ĐẠT'}</span>`;}
+const lt=v=>nf(v*1000,0);
+
+function update(){
+  const R=calc(readI()), I=R.I, g=R.g;
+  window.__R=R;
+  // mức lỏng
+  if(STATE.level==null||!isFinite(STATE.level))STATE.level=Math.round(g.Hmax*0.5);
+  const level=clamp(Number(STATE.level),0,Math.max(g.Hmax,0));
+  // cập nhật nhãn "Tự động"
+  ['tShellSel','tHeadSel'].forEach((id,i)=>{const o=document.querySelector('#'+id+' option[value="auto"]');if(o)o.textContent='Tự động → '+(i?R.tH:R.tS)+' mm';});
+
+  // KPI
+  const Vt=R.vm.V;
+  $('#kpis').innerHTML=`
+    <div class="kpi"><div class="k">Thể tích chứa</div><div class="v">${nf(Vt,3)} m³</div><div class="s">${lt(Vt)} lít · nạp ${nf(I.fillMax,0)}% = ${nf(Vt*I.fillMax/100*I.fluidRho,0)} kg</div></div>
+    <div class="kpi"><div class="k">Khối lượng rỗng</div><div class="v">${nf(R.wt.empty,0)} kg</div><div class="s">Chứa đầy nước ${nf(R.wt.water,0)} kg</div></div>
+    <div class="kpi"><div class="k">Áp suất cho phép</div><div class="v">${pu(R.mawp)}</div><div class="s">Áp suất tính ${pu(R.Pc)} · dùng ${nf(R.Pc/R.mawp*100,0)}%</div></div>
+    <div class="kpi ${R.ok?'ok':'bad'}"><div class="k">Kết luận tính bền</div><div class="v">${R.ok?'ĐẠT':'KHÔNG ĐẠT'}</div><div class="s">Vỏ ${R.tS} mm · Đầu ${R.tH} mm · ${I.std==='TCVN'?'TCVN 8366':'ASME VIII-1'}</div></div>`;
+
+  // Tổng quan
+  $('#svgOv').innerHTML=svgVessel(R,level,'a');
+  $('#ovDims').innerHTML=kv([
+    ['Kiểu bình',(I.orient==='V'?'Bình đứng':'Bình nằm')+' · đầu '+HEADS[I.head].n],
+    ['Đường kính ngoài OD',nf(g.Do,0)+' mm'],['Đường kính trong ID',nf(g.Di,0)+' mm'],
+    ['Tôn vỏ / tôn đầu',R.tS+' mm / '+R.tH+' mm'],
+    ['Chiều sâu đầu trong h<sub>i</sub>',nf(g.hi,1)+' mm'],
+    ['Chiều dài thân T–T',nf(g.LTT,0)+' mm'],['Chiều dài tổng thể',nf(g.LOA,0)+' mm'],
+    ['Chiều cao trong lớn nhất H<sub>max</sub>',nf(g.Hmax,0)+' mm'],
+    ['Áp suất thiết kế',pu(R.P)+' ('+nf(R.P,3)+' MPa)'],
+    ['Áp suất thử thủy lực',pu(R.test.Pt)],
+    ['Thể tích chứa',nf(Vt,3)+' m³ ('+lt(Vt)+' lít)']]);
+  $('#ovMsgs').innerHTML=R.W.length?R.W.map(w=>`<li class="${w[0]}">${w[1]}</li>`).join(''):'<li class="info">Không có cảnh báo.</li>';
+
+  // Tính bền
+  const Sname=I.std==='TCVN'?'[σ]':'S';
+  $('#stSigma').innerHTML=`<table class="kv">${kv([
+    ['Tiêu chuẩn',I.std==='TCVN'?'TCVN 8366:2010 (phương pháp GOST 14249)':'ASME BPVC Section VIII Div.1'],
+    ['Vật liệu',(MATS[I.mat]?.n||'')+' · Rm = '+nf(I.Rm,0)+' MPa · Re = '+nf(I.Re,0)+' MPa'],
+    ['Ứng suất cho phép '+Sname, (I.std==='TCVN'?`η·min(Rm/${nf(I.nB,2)}; Re/${nf(I.nT,2)}) = `:`min(Rm/${nf(I.nB,2)}; Re/${nf(I.nT,2)}) = `)+nf(R.Sauto,1)+' MPa'+(I.sigOverride?' → dùng nhập tay <b>'+nf(R.S,1)+' MPa</b>':'')],
+    ['Áp suất thiết kế P',pu(R.P,3)+' = '+nf(R.P,4)+' MPa'],
+    ['Áp thủy tĩnh cột lỏng',I.staticHead?nf(R.Pst,4)+' MPa (ρ = '+nf(I.fluidRho,0)+' kg/m³, H = '+nf(g.Hmax,0)+' mm)':'không cộng'],
+    ['Áp suất tính toán P<sub>tt</sub>','<b>'+nf(R.Pc,4)+' MPa</b> = '+pu(R.Pc,3)],
+    ['Đường kính tính (trong, đã cộng ăn mòn) D',nf(R.Dc,1)+' mm'],
+    ['Tổng bổ sung chiều dày c','C₁ + C₂ = '+nf(R.C1,1)+' + '+nf(R.C2,1)+' mm'+(R.fth?' · đầu bình mỏng đi '+nf(R.fth*100,0)+'%':'')]])}</table>`;
+  const rowT=c=>`<tr><td>${c.name}</td><td class="n">${nf(c.t,2)}</td><td class="n">${nf(c.tn,2)}</td><td class="n"><b>${c.sel}</b></td><td class="n">${nf(c.te,2)}</td><td class="n">${nf(c.mawp,3)}</td><td class="n">${pu(c.mawp)}</td><td class="n">${nf(c.util*100,1)}%</td><td>${badge(c.ok)}</td></tr>`;
+  $('#stTable').innerHTML=`<div style="overflow:auto"><table><tr><th>Bộ phận</th><th class="n">t tính (mm)</th><th class="n">t danh nghĩa yêu cầu (mm)</th><th class="n">Tôn chọn (mm)</th><th class="n">t hiệu dụng (mm)</th><th class="n">[P] (MPa)</th><th class="n">[P] (${UNIT[I.pUnit].n})</th><th class="n">Hệ số sử dụng</th><th>Kết luận</th></tr>${rowT(R.shell)}${rowT(R.head)}</table></div>
+   <div class="small mut" style="margin-top:6px">t danh nghĩa yêu cầu: vỏ = t + C₁ + C₂; đầu = (t + C₁)/(1 − mỏng dập) + C₂; tối thiểu 1,5 mm chưa kể bổ sung (UG-16). t hiệu dụng = tôn chọn trừ C₂, mỏng dập và C₁. ${I.tShellSel==='auto'||I.tHeadSel==='auto'?'Tôn “Tự động” lấy chiều dày thương mại kế tiếp.':''}</div>`;
+  $('#stFormula').innerHTML=`<b>Vỏ trụ</b><div class="formula">${R.sh.f}\n${R.sh.sub}\n= ${nf(R.shell.t,3)} mm\n${R.sh.fm}\n= ${nf(R.shell.mawp,4)} MPa với t hiệu dụng ${nf(R.shell.te,2)} mm</div>
+    <b>Đầu bình</b><div class="formula">${R.hd.f}\n${R.hd.sub}\n= ${nf(R.head.t,3)} mm\n${R.hd.fm}\n= ${nf(R.head.mawp,4)} MPa với t hiệu dụng ${nf(R.head.te,2)} mm</div>`;
+  const T=R.test;
+  $('#stTest').innerHTML=`<table class="kv">${kv([
+    ['Quy định',I.std==='TCVN'?'QCVN 01:2008 / TCVN 8366: P ≤ 0,5 MPa → max(1,5P; 0,2); P > 0,5 MPa → max(1,25P; P + 0,3)':'UG-99(b): 1,3 × P thiết kế (tỷ số ứng suất = 1)'],
+    ['Áp suất thử P<sub>th</sub>','<b>'+nf(T.Pt,3)+' MPa</b> = '+pu(T.Pt)],
+    ['Áp suất thử tại đáy (kể cột nước)',nf(T.PtBot,3)+' MPa'],
+    ['Ứng suất giới hạn khi thử',(I.std==='TCVN'?'Re/1,1':'0,9·Re')+' = '+nf(T.Stest,1)+' MPa'],
+    ['Áp suất thử cho phép – vỏ',nf(T.ptS,3)+' MPa'],['Áp suất thử cho phép – đầu',nf(T.ptH,3)+' MPa'],
+    ['Kết luận thử áp lực',badge(T.ok)]])}</table>
+    <div class="small mut" style="margin-top:6px">Kiểm tra với bình mới (chưa trừ ăn mòn), có trừ dung sai âm của tôn và độ mỏng khi dập.</div>`;
+
+  // Thể tích
+  const rng=$('#lvlRange'),lv=$('#lvl');
+  rng.max=Math.max(1,Math.round(g.Hmax));rng.value=level;if(document.activeElement!==lv)lv.value=Math.round(level);lv.max=Math.round(g.Hmax);
+  $('#svgVo').innerHTML=svgVessel(R,level,'b');
+  const vL=volAt(level,R.vm,I.orient);
+  $('#voAt').innerHTML=kv([
+    ['Mức lỏng H',nf(level,0)+' mm'],['% chiều cao',nf(g.Hmax>0?level/g.Hmax*100:0,1)+' %'],
+    ['Thể tích lỏng','<span class="big">'+nf(vL,3)+' m³</span>'],['',lt(vL)+' lít'],
+    ['% thể tích',nf(Vt>0?vL/Vt*100:0,1)+' %'],['Khối lượng lỏng',nf(vL*I.fluidRho,0)+' kg']]);
+  const tg=clamp(Number(STATE.tgt)||0,0,100);if(document.activeElement!==$('#tgtPct'))$('#tgtPct').value=tg;
+  const zT=levelForVol(Vt*tg/100,R.vm,I.orient,g.Hmax);
+  $('#voInv').innerHTML=kv([['Thể tích',nf(Vt*tg/100,3)+' m³ ('+lt(Vt*tg/100)+' lít)'],['Mức lỏng tương ứng','<b>'+nf(zT,0)+' mm</b>'],['% chiều cao',nf(g.Hmax>0?zT/g.Hmax*100:0,1)+' %']]);
+  $('#voTot').innerHTML=kv([
+    ['Phần thân trụ',nf(R.vm.Vc,4)+' m³'],['Mỗi đầu bình',nf(R.vm.Vh,4)+' m³'],
+    ['<b>Tổng thể tích chứa</b>','<span class="big">'+nf(Vt,3)+' m³</span>'],['',lt(Vt)+' lít'],
+    ['Thể tích nạp '+nf(I.fillMax,0)+'%',nf(Vt*I.fillMax/100,3)+' m³'],
+    ['Khối lượng lỏng khi nạp '+nf(I.fillMax,0)+'%',nf(Vt*I.fillMax/100*I.fluidRho,0)+' kg'],
+    ['Mức lỏng khi nạp '+nf(I.fillMax,0)+'%',nf(levelForVol(Vt*I.fillMax/100,R.vm,I.orient,g.Hmax),0)+' mm']]);
+  $('#voNote').innerHTML='Tính theo kích thước trong: ID = '+nf(g.Di,0)+' mm, T–T = '+nf(g.LTT,0)+' mm, h<sub>i</sub> = '+nf(g.hi,1)+' mm. '+(I.orient==='H'?'Bình nằm: phần trụ theo diện tích viên phân; đầu bình theo nghiệm chính xác của elipxoit (F&D quy đổi theo tỷ lệ thể tích).':'Bình đứng: tính riêng đầu dưới, thân trụ và đầu trên.');
+  $('#calStep').value=STATE.calStep;
+  const rows=calRows(R);
+  $('#calTable').innerHTML=`<tr><th class="n">Mức lỏng (mm)</th><th class="n">% chiều cao</th><th class="n">Thể tích (m³)</th><th class="n">Thể tích (lít)</th><th class="n">% thể tích</th><th class="n">Khối lượng lỏng (kg)</th></tr>`+
+    rows.map(r=>`<tr><td class="n">${nf(r.z,0)}</td><td class="n">${nf(r.ph,1)}</td><td class="n">${nf(r.v,4)}</td><td class="n">${nf(r.v*1000,0)}</td><td class="n">${nf(r.pv,1)}</td><td class="n">${nf(r.v*I.fluidRho,0)}</td></tr>`).join('');
+
+  // Khối lượng
+  const w=R.wt;
+  $('#wtTable').innerHTML=`<tr><th>Hạng mục</th><th class="n">Quy cách</th><th class="n">Khối lượng (kg)</th></tr>
+    <tr><td>Vỏ trụ</td><td class="n">t${R.tS} · Ø${nf(w.Dm,0)} TB · dài ${nf(w.Lsh,0)}</td><td class="n">${nf(w.Wsh,1)}</td></tr>
+    <tr><td>Đầu bình × 2</td><td class="n">t${R.tH} · ${nf(w.Whd,1)} kg/cái</td><td class="n">${nf(2*w.Whd,1)}</td></tr>
+    <tr><td>Phụ kiện</td><td class="n">${nf(I.accPct,0)}% thân + đầu</td><td class="n">${nf(w.acc,1)}</td></tr>
+    <tr><td><b>Khối lượng rỗng</b></td><td></td><td class="n"><b>${nf(w.empty,0)}</b></td></tr>
+    <tr><td>Khi vận hành (nạp ${nf(I.fillMax,0)}%, ρ = ${nf(I.fluidRho,0)})</td><td></td><td class="n">${nf(w.oper,0)}</td></tr>
+    <tr><td>Khi thử áp (đầy nước)</td><td></td><td class="n">${nf(w.water,0)}</td></tr>`;
+  $('#wtPlate').innerHTML=`<tr><th>Hạng mục</th><th class="n">Số lượng</th><th class="n">Khối lượng (kg)</th></tr>
+    <tr><td>Tôn vỏ t${R.tS} khổ ${nf(I.plateW,0)}×${nf(I.plateL,0)}<div class="small mut">Chu vi TB ${nf(w.circ,0)} mm · ${w.nCourse} khoanh × ${w.nPer} tấm/khoanh</div></td><td class="n">${w.nShell} tấm</td><td class="n">${nf(w.WbuyS,0)}</td></tr>
+    <tr><td>Phôi đầu bình t${R.tH}<div class="small mut">Phôi tròn Ø${nf(w.blank,0)} mm, cắt từ tấm vuông ${nf(w.blank,0)}×${nf(w.blank,0)}</div></td><td class="n">2 phôi</td><td class="n">${nf(w.WbuyH,0)}</td></tr>
+    <tr><td><b>Tổng tôn mua</b></td><td></td><td class="n"><b>${nf(w.WbuyS+w.WbuyH,0)}</b></td></tr>
+    <tr><td>Tỷ lệ sử dụng tôn</td><td></td><td class="n">${nf((w.Wsh+2*w.Whd)/(w.WbuyS+w.WbuyH)*100,0)}%</td></tr>`;
+  $('#wtArea').innerHTML=kv([['Thân trụ',nf(w.Ash,2)+' m²'],['Mỗi đầu bình',nf(w.Ah1,2)+' m²'],['<b>Tổng diện tích ngoài</b>','<b>'+nf(w.Aall,2)+' m²</b>']]);
+
+  // Báo cáo
+  $('#rep').innerHTML=reportHTML(R,level);
+  save();
+}
+
+function calRows(R){
+  const H=R.g.Hmax,st=STATE.calStep,zs=[];
+  if(!(H>0))return [];
+  if(String(st).endsWith('%')){const p=parseFloat(st);for(let x=0;x<=100+1e-9;x+=p)zs.push(H*x/100);}
+  else{const d=parseFloat(st);for(let z=0;z<H-1e-6&&zs.length<3000;z+=d)zs.push(z);zs.push(H);}
+  return zs.map(z=>{const v=volAt(z,R.vm,R.I.orient);return {z,ph:z/H*100,v,pv:R.vm.V>0?v/R.vm.V*100:0};});
+}
+
+function reportHTML(R,level){
+  const I=R.I,g=R.g,w=R.wt,T=R.test;
+  const info=[['Mã dự án',I.prjCode],['Khách hàng',I.customer],['Địa điểm',I.address],['Ký hiệu bình',I.tag],['Môi chất',I.service],['Model / Số chế tạo',[I.model,I.serial].filter(Boolean).join(' / ')],['Người lập',I.by],['Ngày lập',I.date?I.date.split('-').reverse().join('/'):'']];
+  const r2=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+  return `<h2>BẢNG TÍNH BỀN & THỂ TÍCH BÌNH ÁP LỰC</h2>
+  <div class="rsub">${I.std==='TCVN'?'Theo TCVN 8366:2010':'Theo ASME BPVC Section VIII Div.1'} · ${esc(I.tag||'')}</div>
+  <div class="info">${info.map(x=>`<div><span class="mut">${x[0]}:</span> <b>${esc(x[1]||'…')}</b></div>`).join('')}</div>
+  <h4>1. Thông số thiết kế</h4>
+  <div class="grid2e"><table>${r2('Kiểu bình',(I.orient==='V'?'Đứng':'Nằm')+', đầu '+HEADS[I.head].n)+r2('OD / ID',nf(g.Do,0)+' / '+nf(g.Di,0)+' mm')+r2('Chiều dài T–T / tổng thể',nf(g.LTT,0)+' / '+nf(g.LOA,0)+' mm')+r2('Chiều sâu đầu trong h<sub>i</sub>',nf(g.hi,1)+' mm')+r2('Gờ thẳng SF',I.head==='flat'?'—':nf(I.sf,0)+' mm')}</table>
+  <table>${r2('Áp suất thiết kế',pu(R.P,2)+' ('+nf(R.P,3)+' MPa)')+r2('Nhiệt độ thiết kế',nf(I.tMin,0)+' / '+nf(I.tDesign,0)+' °C')+r2('Vật liệu',(MATS[I.mat]?.n||'')+' (Rm '+nf(I.Rm,0)+', Re '+nf(I.Re,0)+' MPa)')+r2('Ứng suất cho phép',nf(R.S,1)+' MPa')+r2('φ vỏ / φ đầu · C₁ / C₂',nf(I.phiShell,2)+' / '+nf(I.phiHead,2)+' · '+nf(R.C1,1)+' / '+nf(R.C2,1)+' mm')}</table></div>
+  <h4>2. Kết quả tính bền (áp suất tính ${nf(R.Pc,4)} MPa)</h4>
+  <table><tr><th>Bộ phận</th><th class="n">t tính</th><th class="n">t yêu cầu</th><th class="n">Tôn chọn</th><th class="n">t hiệu dụng</th><th class="n">[P] (MPa)</th><th class="n">Sử dụng</th><th>Kết luận</th></tr>
+  ${[R.shell,R.head].map(c=>`<tr><td>${c.name}</td><td class="n">${nf(c.t,2)}</td><td class="n">${nf(c.tn,2)}</td><td class="n"><b>${c.sel} mm</b></td><td class="n">${nf(c.te,2)}</td><td class="n">${nf(c.mawp,3)}</td><td class="n">${nf(c.util*100,1)}%</td><td>${badge(c.ok)}</td></tr>`).join('')}</table>
+  <div class="formula">Vỏ: ${R.sh.f}\nĐầu: ${R.hd.f}</div>
+  <h4>3. Thử áp lực thủy lực</h4>
+  <table>${r2('Áp suất thử',nf(T.Pt,3)+' MPa = '+pu(T.Pt))+r2('Áp suất thử cho phép vỏ / đầu',nf(T.ptS,3)+' / '+nf(T.ptH,3)+' MPa')+r2('Kết luận',badge(T.ok))}</table>
+  <h4>4. Thể tích & khối lượng</h4>
+  <div class="grid2e"><table>${r2('Thể tích chứa',nf(R.vm.V,3)+' m³ ('+lt(R.vm.V)+' lít)')+r2('Nạp '+nf(I.fillMax,0)+'% ('+nf(I.fluidRho,0)+' kg/m³)',nf(R.vm.V*I.fillMax/100,3)+' m³ · '+nf(R.vm.V*I.fillMax/100*I.fluidRho,0)+' kg')+r2('Diện tích ngoài',nf(w.Aall,2)+' m²')}</table>
+  <table>${r2('Khối lượng rỗng',nf(w.empty,0)+' kg')+r2('Khi vận hành',nf(w.oper,0)+' kg')+r2('Khi đầy nước',nf(w.water,0)+' kg')+r2('Tôn mua (vỏ + phôi đầu)',nf(w.WbuyS+w.WbuyH,0)+' kg')}</table></div>
+  <div style="margin-top:10px">${svgVessel(R,level,'r')}</div>
+  <h4>5. Kết luận</h4>
+  <p>Bình ${esc(I.tag||'')} chế tạo bằng tôn vỏ <b>${R.tS} mm</b>, tôn đầu <b>${R.tH} mm</b> (${MATS[I.mat]?.n||''}): ${R.ok?'<b style="color:#15803d">ĐẠT</b> yêu cầu bền ở áp suất tính '+nf(R.Pc,3)+' MPa và áp suất thử '+nf(T.Pt,3)+' MPa.':'<b style="color:#b91c1c">KHÔNG ĐẠT</b>: xem cảnh báo và tăng chiều dày tôn.'}</p>
+  ${R.W.filter(x=>x[0]!=='info').length?'<ul class="small">'+R.W.filter(x=>x[0]!=='info').map(x=>'<li>'+x[1]+'</li>').join('')+'</ul>':''}
+  <div class="sign"><div>Người lập<br><br><br><br>${esc(I.by||'')}</div><div>Kiểm tra</div><div>Phê duyệt</div></div>`;
+}
+
+// ======================= SỰ KIỆN CHUNG =======================
+function init(){
+  STATE=defaults();
+  try{const s=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(s)Object.assign(STATE,s);}catch(e){}
+  buildSide();bindSide();refreshSide();
+  $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.tab));});
+  const setLv=v=>{STATE.level=Number(v);update();};
+  $('#lvlRange').addEventListener('input',e=>setLv(e.target.value));
+  $('#lvl').addEventListener('input',e=>{if(e.target.value!=='')setLv(e.target.value);});
+  $('#tgtPct').addEventListener('input',e=>{STATE.tgt=e.target.value;update();});
+  $('#calStep').addEventListener('change',e=>{STATE.calStep=e.target.value;update();});
+  $('#btnCsv').addEventListener('click',exportCsv);
+  $('#btnPrint').addEventListener('click',()=>window.print());
+  $('#btnReset').addEventListener('click',()=>{if(!confirm('Đưa toàn bộ thông số về mặc định?'))return;STATE=defaults();buildSide();refreshSide();update();});
+  $('#btnSave').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(STATE,null,1)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=((STATE.prjCode?STATE.prjCode+'_':'')+(STATE.tag||'BinhApLuc')+'_'+(STATE.date||today).replace(/-/g,'')+'.json').replace(/[^\w.\-]+/g,'_');
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+  $('#fileOpen').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=()=>{try{const s=JSON.parse(rd.result);STATE=Object.assign(defaults(),s);buildSide();refreshSide();update();}catch(err){alert('File không đúng định dạng.');}};
+    rd.readAsText(f);e.target.value='';});
+  update();
+}
+function exportCsv(){
+  const R=window.__R,rows=calRows(R),c=x=>String(x).replace('.',',');
+  const head='Mức lỏng (mm);% chiều cao;Thể tích (m³);Thể tích (lít);% thể tích;Khối lượng lỏng (kg)';
+  const body=rows.map(r=>[r.z.toFixed(0),r.ph.toFixed(1),r.v.toFixed(4),(r.v*1000).toFixed(0),r.pv.toFixed(1),(r.v*R.I.fluidRho).toFixed(0)].map(c).join(';')).join('\r\n');
+  const meta=`Bình ${R.I.tag||''};ID ${R.g.Di.toFixed(0)} mm;T-T ${R.g.LTT.toFixed(0)} mm;Đầu ${HEADS[R.I.head].n};${R.I.orient==='V'?'Đứng':'Nằm'};Tổng ${c(R.vm.V.toFixed(4))} m³`;
+  const blob=new Blob(['﻿'+meta+'\r\n'+head+'\r\n'+body],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=('HieuChuan_'+(R.I.tag||'Binh')+'.csv').replace(/[^\w.\-]+/g,'_');a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  init();
+  $('#appVer').textContent=BUILD_VERSION;
+  // PWA: cài đặt và chạy offline (service worker phạm vi thư mục app)
+  let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false;});
+  $('#installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true;});
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+});
+</script>
+</body>
+</html>
