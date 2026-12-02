@@ -20,6 +20,11 @@ Công cụ tính sơ bộ bình áp lực trụ đứng hoặc nằm, chạy tr�
 - Bổ sung chiều dày: ăn mòn C₁, dung sai âm của tôn C₂, độ mỏng đi khi dập đầu.
 - Thử thủy lực: QCVN 01:2008/BLĐTBXH (TCVN) hoặc 1,3 × P thiết kế (ASME), kiểm ứng suất khi thử.
 - Lưu/mở thông số bằng file `.json`; trình duyệt tự nhớ lần nhập gần nhất.
+- Liên kết nhóm NASA-CALC (từ 1.1.0):
+  - **Nhận từ L03**: dán 1 dòng NASA-CALC-L03 `TH_XuatL04` (cột B:J) — ký hiệu, tên, hướng, D ngoài, L tổng, phía áp suất (hạ áp 13 / trung áp 12 / cao áp 18 barg khi không nhập áp suất riêng), T kim loại min, bề dày thân.
+  - **Xuất cho L03**: chép 1 dòng (ký hiệu, D, L, T thân, T nắp, Dt, V, khối lượng rỗng) để dán vào NASA-CALC-L03 `Nhap_TuL04` cột B:I.
+  - **Hệ số NASA-CALC-L04**: [σ] = Rm/4, ASTM A516 Gr.70, φ vỏ 0,8, φ đầu 1,0, C = 2 mm (như NASA-CALC-L04 v2.0).
+  - Ô đường kính gợi ý dãy đường kính ngoài vỏ chuẩn NASA (OD 219,1–610 ống thép; 700–2400 cuốn tôn).
 
 Chưa tính: lỗ khoét và gia cường, áp suất ngoài/chân không, gối đỡ, tải gió và động đất. Kết quả chỉ để tham khảo sơ bộ, không thay thế thiết kế có thẩm tra.
 

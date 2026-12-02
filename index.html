@@ -133,6 +133,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <button class="btn" id="btnSave" title="Lưu toàn bộ thông số ra file .json">Lưu thông số</button>
     <label class="btn" title="Mở file .json đã lưu">Mở thông số<input type="file" id="fileOpen" accept=".json,application/json" hidden></label>
     <button class="btn" id="btnReset" title="Đưa về giá trị mặc định">Mặc định</button>
+    <button class="btn" id="btnL04" title="Đặt hệ số như NASA-CALC-L04: [σ] = Rm/4, φ vỏ 0,8, φ đầu 1,0, C = 2 mm, ASTM A516 Gr.70">Hệ số NASA-CALC-L04</button>
+    <button class="btn" id="btnFromL03" title="Dán 1 dòng từ NASA-CALC-L03 TH_XuatL04 (cột B:J)">Nhận từ L03</button>
+    <button class="btn" id="btnToL03" title="Chép 1 dòng kết quả để dán vào NASA-CALC-L03 Nhap_TuL04 (cột B:I)">Xuất cho L03</button>
     <button class="btn" id="installBtn" hidden>Cài đặt app</button>
     <button class="btn pri" id="btnPrint">In báo cáo / PDF</button>
   </div>
@@ -315,7 +318,11 @@ const FIELDS={};GROUPS.forEach(g=>g.f.forEach(f=>FIELDS[f.id]=f));
 const EXTRA_DEF={level:null,tgt:80,calStep:'10%'};
 // Khóa localStorage có tiền tố tên repo vì chạy chung origin với các app khác.
 const LS_KEY='VESSELcalc:state';
-const BUILD_VERSION='1.0.0';
+const BUILD_VERSION='1.1.0';
+// Đường kính ngoài vỏ bình chuẩn NASA (NASA-CALC-L03 DM_TraCuu Bảng 6, anh Đệ chốt 02/12/2026)
+const OD_NASA=[219.1,273.1,323.9,355.6,406.4,457,508,610,700,800,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2400];
+// Áp suất thiết kế mặc định theo phía (NASA-CALC-L04 Nhap_DuAn Bảng 3), barg
+const P_SIDE={'hạ áp':13,'cao áp':18,'trung áp':12};
 
 // ======================= TIỆN ÍCH =======================
 const $=s=>document.querySelector(s);
@@ -588,7 +595,42 @@ function fieldHTML(f){
   return `<div class="f ${f.type==='text'||f.type==='date'?'txt':''}" id="row-${f.id}"><label for="${f.id}" id="l-${f.id}">${f.l}</label>${ctl}${hint}</div>`;
 }
 function buildSide(){
-  $('#side').innerHTML=GROUPS.map(g=>`<details class="grp" ${g.open?'open':''}><summary>${g.t}</summary><div class="fields">${g.f.map(fieldHTML).join('')}</div></details>`).join('');
+  $('#side').innerHTML=GROUPS.map(g=>`<details class="grp" ${g.open?'open':''}><summary>${g.t}</summary><div class="fields">${g.f.map(fieldHTML).join('')}</div></details>`).join('')
+    +`<datalist id="odNasa">${OD_NASA.map(v=>`<option value="${v}">`).join('')}</datalist>`;
+  const d=document.getElementById('dia');if(d)d.setAttribute('list','odNasa');
+}
+// ======================= LIÊN KẾT NASA-CALC-L03 / L04 =======================
+const numVN=s=>{const t=String(s??'').trim().replace(/\s/g,'');if(t==='')return NaN;return Number(/,\d{1,3}$/.test(t)&&!/\.\d/.test(t)?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,''));};
+function applyL04Preset(){
+  Object.assign(STATE,{std:'TCVN',mat:'A516_70',Rm:MATS.A516_70.Rm,Re:MATS.A516_70.Re,rho:MATS.A516_70.rho,nB:4,nT:1,eta:1,sigOverride:false,
+    phiShell:'0.8',phiHead:'1',C1:2,C2:0});
+  buildSide();refreshSide();update();
+  alert('Đã đặt hệ số như NASA-CALC-L04: [σ] = Rm/4 (n_B = 4, n_T = 1 để bỏ điều kiện theo Re), ASTM A516 Gr.70, φ vỏ 0,8, φ đầu 1,0, C = 2 mm. Thử thủy lực L04 lấy 1,3 × P (chọn tiêu chuẩn ASME để xem giá trị này).');
+}
+function importL03(){
+  const s=prompt('Dán 1 dòng từ NASA-CALC-L03, sheet TH_XuatL04, cột B:J (Ký hiệu, Tên, Hướng, D, L, Phía áp suất, Áp suất riêng barg, T kim loại min, T thân L03):');
+  if(!s)return;
+  const c=s.replace(/\r?\n$/,'').split('\t');
+  if(c.length<5){alert('Không đọc được: cần các cột cách nhau bằng Tab (dán trực tiếp từ Excel).');return;}
+  const D=numVN(c[3]),L=numVN(c[4]);
+  if(!(D>0&&L>0)){alert('Thiếu D hoặc L.');return;}
+  const pSide=P_SIDE[String(c[5]||'').trim().toLowerCase()],pOwn=numVN(c[6]),pBarg=isFinite(pOwn)&&pOwn>0?pOwn:pSide;
+  STATE.tag=c[0]||STATE.tag;if(c[1])STATE.service=c[1];
+  STATE.orient=/nằm/i.test(c[2]||'')?'H':/đứng/i.test(c[2]||'')?'V':STATE.orient;
+  STATE.diaMode='OD';STATE.dia=D;STATE.lenMode='OA';STATE.len=L;
+  if(pBarg>0)STATE.pDesign=+(pBarg*0.1/UNIT[STATE.pUnit].k).toFixed(3);
+  const tm=numVN(c[7]);if(isFinite(tm))STATE.tMin=tm;
+  const ts=numVN(c[8]);if(ts>0&&PLATES.includes(ts))STATE.tShellSel=String(ts);
+  buildSide();refreshSide();update();
+  alert('Đã nhận bình '+(STATE.tag||'')+': D '+D+' mm, L '+L+' mm'+(pBarg>0?', P '+pBarg+' barg':', chưa có áp suất (nhập tay)')+'.');
+}
+function exportL03(){
+  const R=window.__R;if(!R)return;
+  const n=(v,d)=>(v==null||!isFinite(v))?'':String(+v.toFixed(d)).replace('.',',');
+  const row=[R.I.tag||'',n(R.g.Do,1),n(R.g.LOA,0),n(R.tS,0),n(R.tH,0),n(R.g.Di,1),n(R.vm.V,4),n(R.wt.empty,0)].join('\t');
+  const done=()=>alert('Đã chép: Ký hiệu, D, L, T thân, Tn nắp, Dt, V, khối lượng. Dán giá trị vào NASA-CALC-L03 Nhap_TuL04, cột B của dòng bình tương ứng.');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(row).then(done,()=>prompt('Chép dòng sau (Ctrl+C):',row));
+  else prompt('Chép dòng sau (Ctrl+C):',row);
 }
 function refreshSide(){
   const I=readI();
@@ -777,6 +819,9 @@ function init(){
   $('#tgtPct').addEventListener('input',e=>{STATE.tgt=e.target.value;update();});
   $('#calStep').addEventListener('change',e=>{STATE.calStep=e.target.value;update();});
   $('#btnCsv').addEventListener('click',exportCsv);
+  $('#btnL04').addEventListener('click',applyL04Preset);
+  $('#btnFromL03').addEventListener('click',importL03);
+  $('#btnToL03').addEventListener('click',exportL03);
   $('#btnPrint').addEventListener('click',()=>window.print());
   $('#btnReset').addEventListener('click',()=>{if(!confirm('Đưa toàn bộ thông số về mặc định?'))return;STATE=defaults();buildSide();refreshSide();update();});
   $('#btnSave').addEventListener('click',()=>{
