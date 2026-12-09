@@ -259,6 +259,8 @@ const MATS={
 };
 const HEADS={ell:{n:'Elip 2:1',k:0.25},fd:{n:'Chỏm cầu F&D (R=D, r=6%D)',k:0.1693},hemi:{n:'Bán cầu',k:0.5},flat:{n:'Phẳng',k:0}};
 const PLATES=[3,4,5,6,8,10,12,14,16,18,20,22,25,28,30,32,36,40,45,50,60];
+// Danh mục tôn NASA-CALC-L04 (DM_TraCuu DS_BeDayPhoi, D142): dùng khi bật quy ước L04
+const PLATES_L04=[4,6,8,10,12,14,16,18,20,22,25,28,30];
 const PHI=[['1','1,00 – hàn giáp mối 2 phía, RT 100%'],['0.95','0,95'],['0.9','0,90'],['0.85','0,85 – RT xác suất'],['0.8','0,80'],['0.7','0,70 – không chụp RT']];
 const PLATE_OPTS=[['auto','Tự động']].concat(PLATES.map(t=>[String(t),t+' mm']));
 const today=new Date().toISOString().slice(0,10);
@@ -308,7 +310,8 @@ const GROUPS=[
   {id:'C1',l:'Dự phòng ăn mòn C₁',type:'num',u:'mm',def:2,step:0.1,min:0},
   {id:'C2',l:'Dung sai âm của tôn C₂',type:'num',u:'mm',def:0.3,step:0.1,min:0},
   {id:'thin',l:'Mỏng đi khi dập đầu',type:'num',u:'%',def:10,step:1,min:0,max:30,show:I=>I.head!=='flat'},
-  {id:'Kflat',l:'Hệ số đầu phẳng K',type:'num',def:0.53,step:0.01,show:I=>I.head==='flat',hint:'TCVN: K = 0,53 (hàn góc); ASME UG-34: K = √C, C = 0,33 → 0,574'}]},
+  {id:'Kflat',l:'Hệ số đầu phẳng K',type:'num',def:0.53,step:0.01,show:I=>I.head==='flat',hint:'TCVN: K = 0,53 (hàn góc); ASME UG-34: K = √C, C = 0,33 → 0,574'},
+  {id:'l04',l:'Quy ước NASA-CALC-L04',type:'check',def:false,hint:'D tính = D − 2T (không cộng ăn mòn); nắp elip = T + 2 mm, cao nắp OD/4 − Tn, K liên tục; thử thủy lực 1,3 × P; tôn 4–30 mm (D142)'}]},
  {t:'6. Chọn tôn & vật tư',open:true,f:[
   {id:'tShellSel',l:'Chiều dày tôn vỏ',type:'select',opts:PLATE_OPTS,def:'auto'},
   {id:'tHeadSel',l:'Chiều dày tôn đầu',type:'select',opts:PLATE_OPTS,def:'auto'},
@@ -320,7 +323,7 @@ const FIELDS={};GROUPS.forEach(g=>g.f.forEach(f=>FIELDS[f.id]=f));
 const EXTRA_DEF={level:null,tgt:80,calStep:'10%'};
 // Khóa localStorage có tiền tố tên repo vì chạy chung origin với các app khác.
 const LS_KEY='VESSELcalc:state';
-const BUILD_VERSION='1.2.0';
+const BUILD_VERSION='1.3.0';
 // Đường kính ngoài vỏ bình chuẩn NASA (NASA-CALC-L03 DM_TraCuu Bảng 6, anh Đệ chốt 02/12/2026)
 const OD_NASA=[219.1,273.1,323.9,355.6,406.4,457,508,610,700,800,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2400];
 // Áp suất thiết kế mặc định theo phía (NASA-CALC-L04 Nhap_DuAn Bảng 3), barg
@@ -342,12 +345,13 @@ function readI(){
 }
 
 // ======================= TÍNH TOÁN =======================
-function nextPlate(t){for(const p of PLATES)if(p>=t-1e-9)return p;return null;}
+function nextPlate(t,list){for(const p of (list||PLATES))if(p>=t-1e-9)return p;return null;}
 
 function geom(I,tS,tH){
   const Di=I.diaMode==='OD'?I.dia-2*tS:I.dia;
   const Do=Di+2*tS;
-  const hi=HEADS[I.head].k*Di;
+  // L04 Calc_TinhBen D20: chiều cao trong nắp elip Hn = OD/4 − Tn
+  const hi=(I.l04&&I.head==='ell')?Do/4-tH:HEADS[I.head].k*Di;
   const he=I.head==='flat'?tH:hi+tH;
   const LTT=I.lenMode==='TT'?I.len:I.len-2*he;
   const LOA=LTT+2*he;
@@ -382,10 +386,10 @@ function longEq(std,P,D,S,phi){
     fm:'MAWP = 2·S·E·t / (R − 0,4·t)'};
 }
 // Đầu bình. D: đường kính trong đã trừ ăn mòn
-function headEq(std,type,P,D,S,phi,K){
+function headEq(std,type,P,D,S,phi,K,Kell){
   if(type==='ell'){
     if(std==='TCVN'){ // thống nhất với NASA-CALC-L04: ASME VIII-1 Phụ lục 1-4, K liên tục
-      const K=(2+Math.pow(D/(2*0.25*D),2))/6,den=2*phi*S-0.2*P;
+      const K=Kell||(2+Math.pow(D/(2*0.25*D),2))/6,den=2*phi*S-0.2*P;
       return {t:den>0?P*D*K/den:Infinity,mawp:te=>2*phi*S*te/(K*D+0.2*te),
         f:'s = P·D·K / (2·φ·[σ] − 0,2·P),  K = (2 + (D/2h)²)/6 = 1 (elip 2:1)  — ASME VIII-1 Phụ lục 1-4',sub:`s = ${nf(P,4)}·${nf(D,1)}·${nf(K,3)} / (2·${nf(phi,2)}·${nf(S,1)} − 0,2·${nf(P,4)})`,
         fm:'[P] = 2·φ·[σ]·(s − c) / (K·D + 0,2·(s − c))'};}
@@ -421,7 +425,8 @@ function headEq(std,type,P,D,S,phi,K){
 function calc(I){
   const W=[];
   const P=I.pDesign*UNIT[I.pUnit].k;
-  const flat=I.head==='flat', fth=flat?0:clamp(I.thin,0,50)/100;
+  const L04=!!I.l04, PL=L04?PLATES_L04:PLATES;
+  const flat=I.head==='flat', fth=(flat||L04)?0:clamp(I.thin,0,50)/100;
   const C1=Math.max(0,I.C1||0), C2=Math.max(0,I.C2||0);
   const Sauto=(I.std==='TCVN'?(I.eta||1):1)*Math.min(I.Rm/I.nB,I.Re/I.nT);
   const S=(I.sigOverride&&I.sigVal>0)?I.sigVal:Sauto;
@@ -431,15 +436,17 @@ function calc(I){
   for(let it=0;it<15;it++){
     const g=geom(I,tS,tH);
     const Pst=I.staticHead?I.fluidRho*9.81*Math.max(g.Hmax,0)/1000/1e6:0;
-    const Pc=P+Pst, Dc=g.Di+2*C1;
+    // L04 Calc_TinhBen D19: Dt = D − 2T (không cộng 2 lần ăn mòn); K = (2 + (Dt/2Hn)²)/6
+    const Pc=P+Pst, Dc=L04?g.Di:g.Di+2*C1;
+    const Kell=(L04&&I.head==='ell'&&g.hi>0)?(2+Math.pow(g.Di/(2*g.hi),2))/6:null;
     const sh=shellEq(I.std,Pc,Dc,S,I.phiShell);
     const lg=longEq(I.std,Pc,Dc,S,I.phiLong);
-    const hd=headEq(I.std,I.head,Pc,Dc,S,I.phiHead,I.Kflat);
+    const hd=headEq(I.std,I.head,Pc,Dc,S,I.phiHead,I.Kflat,Kell);
     const tSn=Math.max(Math.max(sh.t,lg.t)+C1+C2,1.5+C1+C2);
     const tHn=Math.max((hd.t+C1)/(1-fth)+C2,(1.5+C1)/(1-fth)+C2);
     let nS=tS,nH=tH;
-    if(autoS){const p=nextPlate(tSn);overS=p==null;nS=p??PLATES[PLATES.length-1];}
-    if(autoH){const p=nextPlate(tHn);overH=p==null;nH=p??PLATES[PLATES.length-1];}
+    if(autoS){const p=nextPlate(tSn,PL);overS=p==null;nS=p??PL[PL.length-1];}
+    if(autoH){if(L04&&!flat){nH=nS+2;overH=false;}else{const p=nextPlate(tHn,PL);overH=p==null;nH=p??PL[PL.length-1];}}
     r={g,P,Pst,Pc,Dc,sh,lg,hd,tSn,tHn};
     if(nS===tS&&nH===tH)break;
     tS=nS;tH=nH;
@@ -454,9 +461,9 @@ function calc(I){
   const headR={name:'Đầu bình ('+HEADS[I.head].n+') × 2',t:hd.t,tn:r.tHn,sel:tH,te:teH,mawp:mH,util:mH>0?Pc/mH:Infinity,ok:mH>=Pc*(1-1e-9)&&teH>0};
   const mawp=Math.min(mS,mH);
   // Thử thủy lực (bình mới, chưa ăn mòn)
-  const Pt=I.std==='TCVN'?(P<=0.5?Math.max(1.5*P,0.2):Math.max(1.25*P,P+0.3)):1.3*P;
+  const Pt=L04?1.3*P:I.std==='TCVN'?(P<=0.5?Math.max(1.5*P,0.2):Math.max(1.25*P,P+0.3)):1.3*P;
   const PtBot=Pt+1000*9.81*Math.max(g.Hmax,0)/1000/1e6;
-  const shT=shellEq(I.std,0,g.Di,Stest,I.phiShell), hdT=headEq(I.std,I.head,0,g.Di,Stest,I.phiHead,I.Kflat);
+  const shT=shellEq(I.std,0,g.Di,Stest,I.phiShell), hdT=headEq(I.std,I.head,0,g.Di,Stest,I.phiHead,I.Kflat,(L04&&I.head==='ell'&&g.hi>0)?(2+Math.pow(g.Di/(2*g.hi),2))/6:null);
   const ptS=shT.mawp(tS-C2), ptH=hdT.mawp((tH-C2)*(1-fth));
   const test={Pt,PtBot,Stest,ptS,ptH,ok:Math.min(ptS,ptH)>=PtBot};
   // Thể tích
@@ -469,7 +476,7 @@ function calc(I){
   if(g.Di<=0)W.push(['err','Đường kính trong ≤ 0: kiểm tra đường kính và chiều dày tôn.']);
   if(g.LTT<=0)W.push(['err','Chiều dài thân trụ T–T ≤ 0: chiều dài tổng thể nhỏ hơn tổng chiều sâu hai đầu bình.']);
   if(!isFinite(sh.t)||!isFinite(hd.t))W.push(['err','Áp suất quá lớn so với ứng suất cho phép: công thức vỏ mỏng không áp dụng được.']);
-  if(overS||overH)W.push(['err','Chiều dày yêu cầu vượt tôn dày nhất trong danh sách ('+PLATES[PLATES.length-1]+' mm).']);
+  if(overS||overH)W.push(['err','Chiều dày yêu cầu vượt tôn dày nhất trong danh sách ('+PL[PL.length-1]+' mm).']);
   if(!shell.ok)W.push(['err','Vỏ trụ KHÔNG ĐẠT: áp suất cho phép '+nf(mC,3)+' MPa < áp suất tính '+nf(Pc,3)+' MPa. Tăng chiều dày tôn vỏ.']);
   if(!longR.ok)W.push(['err','Vỏ trụ KHÔNG ĐẠT ứng suất dọc: áp suất cho phép '+nf(mL,3)+' MPa < áp suất tính '+nf(Pc,3)+' MPa. Tăng chiều dày tôn vỏ hoặc hệ số mối hàn vòng.']);
   if(!headR.ok)W.push(['err','Đầu bình KHÔNG ĐẠT: áp suất cho phép '+nf(mH,3)+' MPa < áp suất tính '+nf(Pc,3)+' MPa. Tăng chiều dày tôn đầu.']);
@@ -624,9 +631,9 @@ const numVN=s=>{const t=String(s??'').trim().replace(/\s/g,'');if(t==='')return 
 function applyL04Preset(){
   const m=MATS.A516_70N, pBarg=Number(STATE.pDesign)*UNIT[STATE.pUnit].k/0.1;
   Object.assign(STATE,{std:'TCVN',mat:'A516_70N',Rm:m.Rm,Re:m.Re,rho:m.rho,nB:4,nT:1,eta:1,sigOverride:false,
-    phiShell:'0.8',phiLong:'0.7',phiHead:'1',C1:2,C2:0,pUnit:'bar',pDesign:+pBarg.toFixed(3),staticHead:false});
+    phiShell:'0.8',phiLong:'0.7',phiHead:'1',C1:2,C2:0,pUnit:'bar',pDesign:+pBarg.toFixed(3),staticHead:false,l04:true,sf:30});
   buildSide();refreshSide();update();
-  alert('Đã đặt hệ số như NASA-CALC-L04: [σ] = Rm/4 (n_B = 4, n_T = 1 để bỏ điều kiện theo Re), ASTM A516 Gr.70N, φ vỏ 0,8, φ mối hàn vòng 0,7, φ đầu 1,0, C = 2 mm; áp suất theo bar (barg), không cộng áp thủy tĩnh. Thử thủy lực L04 lấy 1,3 × P (chọn tiêu chuẩn ASME để xem giá trị này).');
+  alert('Đã đặt hệ số như NASA-CALC-L04: [σ] = Rm/4 (n_B = 4, n_T = 1 để bỏ điều kiện theo Re), ASTM A516 Gr.70N, φ vỏ 0,8, φ mối hàn vòng 0,7, φ đầu 1,0, C = 2 mm; áp suất theo bar (barg), không cộng áp thủy tĩnh; quy ước L04: D tính = D − 2T, nắp T + 2 mm, cao nắp OD/4 − Tn, gờ thẳng 30 mm, thử thủy lực 1,3 × P, tôn 4–30 mm.');
 }
 function importL03(){
   const s=prompt('Dán 1 dòng từ NASA-CALC-L03, sheet TH_XuatL04, cột B:J (Ký hiệu, Tên, Hướng, D, L, Phía áp suất, Áp suất riêng barg, T kim loại min, T thân L03):');

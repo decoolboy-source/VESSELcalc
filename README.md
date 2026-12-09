@@ -19,6 +19,7 @@ Công cụ tính sơ bộ bình áp lực trụ đứng hoặc nằm, chạy tr�
 - Tiêu chuẩn: TCVN 8366:2010 (phương pháp GOST 14249) hoặc ASME BPVC Section VIII Div.1 (UG-27, UG-32, Appendix 1-4, UG-34, UG-99).
 - Bổ sung chiều dày: ăn mòn C₁, dung sai âm của tôn C₂, độ mỏng đi khi dập đầu.
 - Thử thủy lực: QCVN 01:2008/BLĐTBXH (TCVN) hoặc 1,3 × P thiết kế (ASME), kiểm ứng suất khi thử.
+- Quy ước NASA-CALC-L04 (ô chọn ở mục 5, nút L04 tự bật): D tính = D − 2T, nắp elip T + 2 mm, cao nắp OD/4 − Tn, gờ thẳng 30 mm, thử 1,3 × P, tôn 4–30 mm.
 - Lưu/mở thông số bằng file `.json`; trình duyệt tự nhớ lần nhập gần nhất.
 - Liên kết nhóm NASA-CALC (từ 1.1.0):
   - **Nhận từ L03**: dán 1 dòng NASA-CALC-L03 `TH_XuatL04` (cột B:J) — ký hiệu, tên, hướng, D ngoài, L tổng, phía áp suất (hạ áp 13 / trung áp 12 / cao áp 18 barg khi không nhập áp suất riêng), T kim loại min, bề dày thân.
