@@ -5,63 +5,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tính bền & thể tích bình áp lực</title>
 <meta name="description" content="Tính bền vỏ trụ và đầu bình áp lực theo TCVN 8366:2010 hoặc ASME VIII Div.1, thể tích theo mức lỏng, bảng hiệu chuẩn, khối lượng và tôn cần mua — chạy offline">
-<meta name="theme-color" content="#0f2a5c">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/nasa-ui/fonts.css">
+<script src="assets/nasa-ui/nasa-ui.js"></script>
+<script src="assets/nasa-ui/icons.js"></script>
 <style>
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+/* Màu theo chuẩn nasa-ui v2: một màu chủ đạo xanh NASA, sáng/tối theo máy hoặc menu ⋯ */
 :root{
-  --bg:#f2f4f7;--card:#fff;--line:#e3e7ed;--txt:#1f2937;--mut:#6b7280;
-  --pri:#1d4ed8;--pri-l:#e8efff;--navy:#0f2a5c;
-  --ok:#15803d;--ok-l:#e6f5eb;--bad:#b91c1c;--bad-l:#fdecec;--warn:#92600a;--warn-l:#fdf5e1;
-  --inp:#fffbea;--inp-b:#d9cf9f;
+  --bg:light-dark(#f5f6f8,#0f1215);--card:light-dark(#fff,#171b20);--card2:light-dark(#f3f4f7,#1e2329);
+  --line:light-dark(#e3e6eb,#2a3038);--line2:light-dark(#cdd2d9,#3c444e);
+  --txt:light-dark(#111827,#e9edf1);--txt2:light-dark(#3f4856,#b5bec8);--mut:light-dark(#5b6573,#9ba5b0);
+  --pri:light-dark(#0a6ebd,#5cb8f5);--pri-h:light-dark(#085a9b,#82c9f8);--on-pri:light-dark(#fff,#06131f);
+  --pri-l:light-dark(#e3f1fb,#12283a);--pri-t:light-dark(#085a9b,#7cc4f7);--navy:var(--txt);
+  --ok:light-dark(#146c3d,#8fe3b5);--ok-l:light-dark(#ecf8f1,#102419);--ok-b:light-dark(#a7dfbf,#1f5c3a);
+  --bad:light-dark(#9b2222,#ffb0b2);--bad-l:light-dark(#fdf0f0,#2a1517);--bad-b:light-dark(#f1b9b9,#6b2a2d);
+  --warn:light-dark(#8a5200,#ffd38a);--warn-l:light-dark(#fff7e6,#2a2110);
+  --inp:light-dark(#fffbea,#1e2329);--inp-b:light-dark(#d9cf9f,#3c444e);
+  --sans:"BVP","Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+body{font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--txt)}
 button{font:inherit}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--navy);color:#fff}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:36px;height:36px;border-radius:8px;background:#fff;display:block}
-.top h1{font-size:17px;margin:0;font-weight:650}
-.top .sub{font-size:12px;opacity:.75}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
-.btn:hover{background:rgba(255,255,255,.18)}
-.btn.pri{background:#fff;color:var(--navy);border-color:#fff;font-weight:600}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;min-height:64px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);color:var(--txt)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:12px;display:block;flex:none}
+.brand>div{min-width:0}
+.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;gap:8px;align-items:center;flex:none}
+.ui-icon{width:18px;height:18px;flex:none}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;border:1px solid var(--line2);background:var(--card);color:var(--txt);padding:0 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-size:14px}
+.btn:hover{background:var(--card2)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.icon{width:40px;padding:0;justify-content:center}
+.btn.pri{background:var(--pri);color:var(--on-pri);border-color:var(--pri);font-weight:600}
+.btn.pri:hover{background:var(--pri-h)}
+/* Menu ⋯ (popover) — cùng kiểu .ui-menu của nasa-ui.css */
+.ui-menu{position:fixed;inset:auto;top:60px;right:12px;margin:0;padding:6px;min-width:260px;max-width:calc(100vw - 24px);background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.14)}
+.ui-menu-label{padding:8px 10px 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.ui-menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;background:none;border:0;border-radius:8px;cursor:pointer;color:var(--txt);font:inherit;font-size:14px;text-align:left;text-decoration:none}
+.ui-menu-item:hover{background:var(--card2)}
+.ui-menu-item>.ui-icon:first-child{color:var(--mut)}
+.ui-menu-item .ui-menu-check{margin-left:auto;color:var(--pri-t);visibility:hidden}
+.ui-menu-item[aria-checked="true"]{font-weight:600}
+.ui-menu-item[aria-checked="true"] .ui-menu-check{visibility:visible}
+.ui-menu-sep{height:1px;margin:6px 4px;background:var(--line)}
+.ui-menu-item[hidden],.btn[hidden]{display:none}
+@media (max-width:900px){.acts .btn:not(.pri) .lbl{display:none}.acts .btn:not(.pri){width:40px;padding:0;justify-content:center}.top .sub{display:none}}
+@media (max-width:560px){.acts .btn.pri .lbl{display:none}.acts .btn.pri{width:40px;padding:0;justify-content:center}.top{padding:8px 12px;flex-wrap:wrap;gap:6px}.brand{width:100%}.acts{width:100%;justify-content:space-between}.top .sub{display:block}.ui-menu{top:110px}}
 .wrap{display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;padding:16px;max-width:1680px;margin:0 auto}
 aside{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;padding-right:4px}
 details.grp{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
-details.grp>summary{padding:10px 14px;font-weight:650;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--navy)}
+details.grp>summary{padding:10px 14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--txt)}
 details.grp>summary::-webkit-details-marker{display:none}
 details.grp>summary::after{content:"▾";color:var(--mut);transition:transform .15s}
 details.grp:not([open])>summary::after{transform:rotate(-90deg)}
 .fields{padding:2px 14px 12px;border-top:1px solid var(--line)}
 .f{display:grid;grid-template-columns:1fr 158px;align-items:center;gap:8px;padding:5px 0}
 .f.txt{grid-template-columns:110px 1fr}
-.f>label{font-size:13px;color:#374151}
+.f>label{font-size:13px;color:var(--txt2)}
 .in{display:flex;align-items:center;border:1px solid var(--inp-b);border-radius:6px;background:var(--inp);overflow:hidden}
 .in:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-l)}
 .in input,.in select{flex:1;min-width:0;border:0;background:transparent;padding:6px 8px;font:inherit;color:inherit;outline:0}
 .in input[type=number]{text-align:right}
-.in .u{padding:0 8px;font-size:12px;color:var(--mut);white-space:nowrap}
-.seg{display:flex;border:1px solid #cfd6df;border-radius:6px;overflow:hidden;background:#fff}
-.seg button{flex:1;border:0;background:transparent;padding:6px 4px;cursor:pointer;font-size:12.5px;color:#374151}
-.seg button+button{border-left:1px solid #cfd6df}
-.seg button.on{background:var(--pri);color:#fff}
+.in .u{padding:0 8px;font-size:13px;color:var(--mut);white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;background:transparent;padding:6px 4px;cursor:pointer;font-size:13px;color:var(--txt2)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--pri);color:var(--on-pri)}
 .chk{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
-.hint{grid-column:1/-1;font-size:11.5px;color:var(--mut);margin-top:-2px}
+.hint{grid-column:1/-1;font-size:13px;color:var(--mut);margin-top:-2px}
 main{min-width:0}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.kpi .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.kpi .k{font-size:13px;color:var(--mut)}
 .kpi .v{font-size:22px;font-weight:700;margin-top:2px}
-.kpi .s{font-size:12.5px;color:var(--mut)}
-.kpi.ok{border-color:#9fd5b0;background:var(--ok-l)}.kpi.ok .v{color:var(--ok)}
-.kpi.bad{border-color:#f0aaaa;background:var(--bad-l)}.kpi.bad .v{color:var(--bad)}
+.kpi .s{font-size:13px;color:var(--mut)}
+.kpi.ok{border-color:var(--ok-b);background:var(--ok-l)}.kpi.ok .v{color:var(--ok)}
+.kpi.bad{border-color:var(--bad-b);background:var(--bad-l)}.kpi.bad .v{color:var(--bad)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
-.tabs button{border:0;background:transparent;padding:9px 14px;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:550}
-.tabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
+.tabs button{border:0;background:transparent;padding:0 14px;min-height:44px;font-size:14px;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:550}
+.tabs button.on{color:var(--pri-t);border-bottom-color:var(--pri)}
 .tab{display:none}.tab.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
 .card h3{margin:0 0 10px;font-size:14.5px;color:var(--navy)}
@@ -69,22 +101,22 @@ main{min-width:0}
 .grid2e{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 table{border-collapse:collapse;width:100%}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12px;color:var(--mut);font-weight:600;background:#f8fafc}
+th{font-size:13px;color:var(--mut);font-weight:600;background:var(--card2)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kv td:first-child{color:#4b5563}
+.kv td:first-child{color:var(--txt2)}
 #stTable td:first-child{min-width:150px}
 #stTable th{white-space:nowrap}
 .kv td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:650}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:650}
 .badge.ok{background:var(--ok-l);color:var(--ok)}
 .badge.bad{background:var(--bad-l);color:var(--bad)}
 .msgs{list-style:none;margin:0;padding:0}
 .msgs li{padding:7px 10px;border-radius:6px;margin-bottom:6px;font-size:13px}
 .msgs .err{background:var(--bad-l);color:var(--bad)}
 .msgs .warn{background:var(--warn-l);color:var(--warn)}
-.msgs .info{background:var(--pri-l);color:#1e3a8a}
-.formula{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap}
-.svgbox{width:100%;background:#fbfcfe;border:1px solid var(--line);border-radius:8px}
+.msgs .info{background:var(--pri-l);color:var(--pri-t)}
+.formula{font-family:var(--mono);font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap}
+.svgbox{width:100%;color-scheme:light;background:#fbfcfe;border:1px solid var(--line);border-radius:8px}
 .svgbox svg{display:block;width:100%;height:auto}
 .lvl{display:grid;grid-template-columns:auto 1fr 140px;gap:10px;align-items:center;margin-bottom:10px}
 .lvl input[type=range]{width:100%}
@@ -92,12 +124,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .scroll th{position:sticky;top:0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.sbtn{border:1px solid #cfd6df;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
-.sbtn:hover{background:#f3f6fa}
+.sbtn{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+.sbtn:hover{background:var(--card2)}
 .mut{color:var(--mut)}
-.small{font-size:12px}
+.small{font-size:13px}
 /* Báo cáo */
-.rep{background:#fff;max-width:900px;margin:0 auto;padding:28px 34px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.rep{color-scheme:light;background:#fff;color:#111827;max-width:900px;margin:0 auto;padding:28px 34px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .rep h2{text-align:center;margin:0 0 2px;font-size:18px;color:var(--navy)}
 .rep .rsub{text-align:center;color:var(--mut);margin-bottom:14px}
 .rep h4{margin:16px 0 6px;font-size:13.5px;color:var(--navy);border-bottom:1.5px solid var(--navy);padding-bottom:3px}
@@ -105,7 +137,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rep .info{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
 .rep .sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:28px;gap:12px}
 .rep .sign div{min-height:90px;font-weight:600}
-.foot{max-width:1680px;margin:0 auto;padding:0 16px 20px;color:var(--mut);font-size:12px}
+.foot{max-width:1680px;margin:0 auto;padding:0 16px 20px;color:var(--mut);font-size:13px}
 @media (max-width:1100px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid2e{grid-template-columns:1fr}}
 @media print{
   @page{size:A4;margin:12mm}
@@ -123,21 +155,32 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <body>
 <header class="top">
   <div class="brand">
-    <img class="logo" src="icon-192.png" alt="" width="36" height="36">
+    <img class="logo" src="icon-192.png" alt="" width="40" height="40">
     <div>
       <h1>Tính bền & thể tích bình áp lực</h1>
-      <div class="sub">TCVN 8366:2010 · ASME VIII Div.1 · Phiên bản <span id="appVer"></span> · Dương Quốc Đệ</div>
+      <div class="sub">TCVN 8366:2010 · ASME VIII Div.1 · Phiên bản <span id="appVer"></span></div>
     </div>
   </div>
   <div class="acts">
-    <button class="btn" id="btnSave" title="Lưu toàn bộ thông số ra file .json">Lưu thông số</button>
-    <label class="btn" title="Mở file .json đã lưu">Mở thông số<input type="file" id="fileOpen" accept=".json,application/json" hidden></label>
-    <button class="btn" id="btnReset" title="Đưa về giá trị mặc định">Mặc định</button>
-    <button class="btn" id="btnL04" title="Đặt hệ số như NASA-CALC-L04: [σ] = Rm/4, φ dọc thân 0,8, φ mối hàn vòng 0,7, φ đầu 1,0, C = 2 mm, ASTM A516 Gr.70N, áp suất bar, không cộng cột áp thủy tĩnh">Hệ số NASA-CALC-L04</button>
-    <button class="btn" id="btnFromL03" title="Dán 1 dòng từ NASA-CALC-L03 TH_XuatL04 (cột B:J)">Nhận từ L03</button>
-    <button class="btn" id="btnToL03" title="Chép 1 dòng kết quả để dán vào NASA-CALC-L03 Nhap_TuL04 (cột B:I)">Xuất cho L03</button>
-    <button class="btn" id="installBtn" hidden>Cài đặt app</button>
-    <button class="btn pri" id="btnPrint">In báo cáo / PDF</button>
+    <label class="btn ghost" title="Mở file .json đã lưu"><i data-icon="folder-open"></i><span class="lbl">Mở</span><input type="file" id="fileOpen" accept=".json,application/json" hidden></label>
+    <button class="btn ghost" id="btnSave" title="Lưu toàn bộ thông số ra file .json" aria-label="Lưu thông số"><i data-icon="save"></i><span class="lbl">Lưu</span></button>
+    <button class="btn ghost" id="btnFromL03" title="Dán 1 dòng từ NASA-CALC-L03 TH_XuatL04 (cột B:J)" aria-label="Nhận từ L03"><i data-icon="inbox"></i><span class="lbl">Nhận từ L03</span></button>
+    <button class="btn ghost" id="btnToL03" title="Chép 1 dòng kết quả để dán vào NASA-CALC-L03 Nhap_TuL04 (cột B:I)" aria-label="Gửi sang L03"><i data-icon="send"></i><span class="lbl">Gửi sang L03</span></button>
+    <button class="btn pri" id="btnPrint" title="In báo cáo hoặc lưu PDF" aria-label="Báo cáo PDF"><i data-icon="file-text"></i><span class="lbl">Báo cáo PDF</span></button>
+    <button class="btn ghost icon" type="button" popovertarget="uiMenu" aria-label="Menu" title="Menu"><i data-icon="ellipsis-vertical"></i></button>
+  </div>
+  <div id="uiMenu" class="ui-menu" popover>
+    <div class="ui-menu-label">Thông số</div>
+    <button type="button" class="ui-menu-item" id="btnL04" title="Đặt hệ số như NASA-CALC-L04: [σ] = Rm/4, φ dọc thân 0,8, φ mối hàn vòng 0,7, φ đầu 1,0, C = 2 mm, ASTM A516 Gr.70N, áp suất bar, không cộng cột áp thủy tĩnh"><i data-icon="calculator"></i><span>Hệ số NASA-CALC-L04</span></button>
+    <button type="button" class="ui-menu-item" id="btnReset"><i data-icon="rotate-ccw"></i><span>Đưa về mặc định</span></button>
+    <div class="ui-menu-sep"></div>
+    <div class="ui-menu-label" data-ui-t="menuTheme">Giao diện</div>
+    <button type="button" class="ui-menu-item" data-theme-set="auto"><i data-icon="monitor"></i><span data-ui-t="themeAuto">Theo máy</span><i data-icon="check" class="ui-menu-check"></i></button>
+    <button type="button" class="ui-menu-item" data-theme-set="light"><i data-icon="sun"></i><span data-ui-t="themeLight">Sáng</span><i data-icon="check" class="ui-menu-check"></i></button>
+    <button type="button" class="ui-menu-item" data-theme-set="dark"><i data-icon="moon"></i><span data-ui-t="themeDark">Tối</span><i data-icon="check" class="ui-menu-check"></i></button>
+    <div class="ui-menu-sep"></div>
+    <button type="button" class="ui-menu-item" id="installBtn" hidden><i data-icon="download"></i><span data-ui-t="install">Cài đặt app</span></button>
+    <a class="ui-menu-item" href="/cong-cu/"><i data-icon="external-link"></i><span data-ui-t="menuTools">Các công cụ khác</span></a>
   </div>
 </header>
 
@@ -323,7 +366,7 @@ const FIELDS={};GROUPS.forEach(g=>g.f.forEach(f=>FIELDS[f.id]=f));
 const EXTRA_DEF={level:null,tgt:80,calStep:'10%'};
 // Khóa localStorage có tiền tố tên repo vì chạy chung origin với các app khác.
 const LS_KEY='VESSELcalc:state';
-const BUILD_VERSION='1.3.0';
+const BUILD_VERSION='1.4.0';
 // Đường kính ngoài vỏ bình chuẩn NASA (NASA-CALC-L03 DM_TraCuu Bảng 6, anh Đệ chốt 02/12/2026)
 const OD_NASA=[219.1,273.1,323.9,355.6,406.4,457,508,610,700,800,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2400];
 // Áp suất thiết kế mặc định theo phía (NASA-CALC-L04 Nhap_DuAn Bảng 3), barg
@@ -875,6 +918,8 @@ function exportCsv(){
 document.addEventListener('DOMContentLoaded',()=>{
   init();
   $('#appVer').textContent=BUILD_VERSION;
+  if(window.uiIconsMount)uiIconsMount(document);
+  document.querySelectorAll('#uiMenu .ui-menu-item').forEach(b=>b.addEventListener('click',()=>{try{$('#uiMenu').hidePopover()}catch(e){}}));
   // PWA: cài đặt và chạy offline (service worker phạm vi thư mục app)
   let deferred=null;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false;});

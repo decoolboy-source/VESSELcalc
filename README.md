@@ -21,10 +21,11 @@ Công cụ tính sơ bộ bình áp lực trụ đứng hoặc nằm, chạy tr�
 - Thử thủy lực: QCVN 01:2008/BLĐTBXH (TCVN) hoặc 1,3 × P thiết kế (ASME), kiểm ứng suất khi thử.
 - Quy ước NASA-CALC-L04 (ô chọn ở mục 5, nút L04 tự bật): D tính = D − 2T, nắp elip T + 2 mm, cao nắp OD/4 − Tn, gờ thẳng 30 mm, thử 1,3 × P, tôn 4–30 mm.
 - Lưu/mở thông số bằng file `.json`; trình duyệt tự nhớ lần nhập gần nhất.
+- Giao diện theo chuẩn nasa-ui v2 (từ 1.4.0): màu xanh NASA, sáng/tối theo máy hoặc chọn trong menu ⋯, font Be Vietnam Pro tự host trong `assets/nasa-ui/`. Hình vẽ bình và trang báo cáo luôn nền trắng để in.
 - Liên kết nhóm NASA-CALC (từ 1.1.0):
   - **Nhận từ L03**: dán 1 dòng NASA-CALC-L03 `TH_XuatL04` (cột B:J) — ký hiệu, tên, hướng, D ngoài, L tổng, phía áp suất (hạ áp 13 / trung áp 12 / cao áp 18 barg khi không nhập áp suất riêng), T kim loại min, bề dày thân.
-  - **Xuất cho L03**: chép 1 dòng (ký hiệu, D, L, T thân, T nắp, Dt, V, khối lượng rỗng) để dán vào NASA-CALC-L03 `Nhap_TuL04` cột B:I.
-  - **Hệ số NASA-CALC-L04**: [σ] = Rm/4, ASTM A516 Gr.70, φ vỏ 0,8, φ đầu 1,0, C = 2 mm (như NASA-CALC-L04 v2.0).
+  - **Gửi sang L03**: chép 1 dòng (ký hiệu, D, L, T thân, T nắp, Dt, V, khối lượng rỗng) để dán vào NASA-CALC-L03 `Nhap_TuL04` cột B:I.
+  - **Hệ số NASA-CALC-L04** (menu ⋯): [σ] = Rm/4, ASTM A516 Gr.70, φ vỏ 0,8, φ đầu 1,0, C = 2 mm (như NASA-CALC-L04 v2.0).
   - Ô đường kính gợi ý dãy đường kính ngoài vỏ chuẩn NASA (OD 219,1–610 ống thép; 700–2400 cuốn tôn).
 
 Chưa tính: lỗ khoét và gia cường, áp suất ngoài/chân không, gối đỡ, tải gió và động đất. Kết quả chỉ để tham khảo sơ bộ, không thay thế thiết kế có thẩm tra.
@@ -44,6 +45,7 @@ index.html        Toàn bộ giao diện và tính toán (không thư viện ngo
 manifest.json     Khai báo PWA
 sw.js             Service worker — cache offline, tên cache VESSELcalc-v<số>
 icon-*.png        Icon app
+assets/nasa-ui/   Phần giao diện dùng chung (nasa-ui.js sáng/tối, icons.js icon Lucide, font BVP)
 ```
 
 ## Chạy thử trên máy
@@ -59,5 +61,5 @@ rồi vào http://localhost:8080/. Mở trực tiếp `index.html` bằng trình
 GitHub Pages từ nhánh `main`, thư mục gốc.
 
 - Service worker đăng ký tương đối, phạm vi `./`; chỉ xóa cache có tiền tố `VESSELcalc-`.
-- Khóa localStorage: `VESSELcalc:state`.
+- Khóa localStorage: `VESSELcalc:state`; giao diện sáng/tối dùng khóa chung `nasa-ui:theme`.
 - Cập nhật bản mới: tăng `CACHE_NAME` trong `sw.js` và `BUILD_VERSION` trong `index.html`, push lên `main`.
