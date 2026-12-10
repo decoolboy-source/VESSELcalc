@@ -1,6 +1,6 @@
 // Cache Storage dùng chung cả origin decoolboy-source.github.io: chỉ xóa cache của chính app này.
 const CACHE_PREFIX = "VESSELcalc-";
-const CACHE_NAME = CACHE_PREFIX + "v6";
+const CACHE_NAME = CACHE_PREFIX + "v7";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./assets/nasa-ui/fonts.css", "./assets/nasa-ui/nasa-ui.js", "./assets/nasa-ui/icons.js",
   "./assets/nasa-ui/fonts/bvp-vi-400.woff2", "./assets/nasa-ui/fonts/bvp-vi-600.woff2", "./assets/nasa-ui/fonts/bvp-vi-700.woff2",
