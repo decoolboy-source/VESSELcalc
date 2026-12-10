@@ -12,7 +12,7 @@ Công cụ tính sơ bộ bình áp lực trụ đứng hoặc nằm, chạy tr�
 | Tổng quan | Hình vẽ bình theo tỷ lệ, kích thước chính, cảnh báo |
 | Tính bền | Ứng suất cho phép, chiều dày yêu cầu vỏ trụ và đầu bình, áp suất cho phép theo tôn chọn, diễn giải công thức thay số, thử thủy lực |
 | Thể tích & mức lỏng | Thể tích theo mức lỏng (kéo thanh trượt), tìm mức lỏng theo % thể tích, bảng hiệu chuẩn xuất CSV |
-| Khối lượng & vật tư | Khối lượng rỗng / vận hành / đầy nước, số tấm tôn vỏ, phôi đầu bình, diện tích sơn – bảo ôn |
+| Khối lượng & vật tư | Khối lượng rỗng / vận hành / đầy nước, số tấm tôn vỏ, phôi đầu bình, diện tích sơn – cách nhiệt |
 | Báo cáo | Trang A4 để in hoặc lưu PDF |
 
 - Kiểu đầu: elip 2:1, chỏm cầu F&D (R = D, r = 6 %D), bán cầu, phẳng.
